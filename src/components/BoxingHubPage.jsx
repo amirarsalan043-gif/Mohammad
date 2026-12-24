@@ -12,20 +12,24 @@ export function BoxingHubPage({ state, onOpenLiveCoach, onOpenDrills, onOpenCond
   };
 
   return (
-    <div className="page-enter fight-home-page">
-      {/* Slim Top Glass HUD */}
-      <div className="fight-hud-card" style={{ marginTop: 12 }}>
-        <div className="fight-hud-left">
-          <div className="fight-hud-title">🥊 ALI FIGHT CAMP</div>
-          <div className="fight-hud-sub mono">HANDS-FREE BOXING &amp; HIIT</div>
-        </div>
-        <button type="button" className="glass-pill-btn" onClick={handleTestAudio}>
-          <Bell size={13} style={{ marginRight: 5 }} /> Test Voice
-        </button>
+    <div className="page-enter fight-home-page boxing-hub-page">
+      {/* Vertical Right-Side Glass HUD (stays clear of phone notch/status bar & Ali's face) */}
+      <div className="boxing-hero-stage">
+        <aside className="boxing-side-hud" aria-label="Ali Fight Camp controls">
+          <span className="boxing-side-icon" aria-hidden="true">🥊</span>
+          <span className="boxing-side-title mono">ALI FIGHT CAMP</span>
+          <span className="boxing-side-divider" />
+          <button
+            type="button"
+            className="boxing-side-test-btn"
+            onClick={handleTestAudio}
+            title="Test Brass Bell & Voice Coach"
+          >
+            <Bell size={15} />
+            <span className="mono">TEST</span>
+          </button>
+        </aside>
       </div>
-
-      {/* Open Expanded Ali Wallpaper Showcase */}
-      <div className="fight-ali-spacer" />
 
       {/* Floating Frosted Glass Hub Sheet */}
       <div className="fight-planner-sheet">

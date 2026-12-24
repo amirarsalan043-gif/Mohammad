@@ -3430,3 +3430,88 @@ button, input, select {
   font-size: 10px;
   color: rgba(255, 255, 255, 0.5);
 }
+
+/* ===================================================
+   VERTICAL RIGHT-SIDE BOXING HUD + SAFE-AREA SUPPORT
+   =================================================== */
+.fight-home-page,
+.fight-day-page {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.subpage-header {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+
+.boxing-hero-stage {
+  position: relative;
+  flex: 1;
+  min-height: 270px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 12px;
+}
+
+.boxing-side-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 9px;
+  border-radius: 22px;
+  background: rgba(12, 13, 18, 0.68);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.boxing-side-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.boxing-side-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: rgba(248, 250, 252, 0.92);
+  padding: 2px 0;
+}
+
+.boxing-side-divider {
+  width: 18px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.boxing-side-test-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 40px;
+  padding: 7px 4px;
+  border-radius: 13px;
+  border: 1px solid rgba(225, 29, 46, 0.55);
+  background: rgba(225, 29, 46, 0.22);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.boxing-side-test-btn span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ff8a94;
+}
+
+.boxing-side-test-btn:active {
+  background: var(--crimson);
+  transform: scale(0.95);
+}

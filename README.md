@@ -1,15 +1,30 @@
-# SpineSafe Pro v2
+# SpineSafe Pro — Fight Night Edition (React + Vite)
 
-Mobile-first PWA for Mehran's 5-day extension-intolerant spine-safe fat-loss & muscle-building gym program.
+Mobile-first gym training app featuring the **Muhammad Ali "Never Give Up"** Fight Night aesthetic, built with clean, zero-context React + Vite.
 
 ## Features
-- **Live Workout Session Bar:** Active stopwatch, live set counter (`X / Y`), live volume (`kg`), and daily Back Pain Guard (`0–5+` auto-deload).
-- **Smart Progressive Overload Engine (Double Progression):** Tracks previous session weights/reps, PRs, estimated 1RM, automatic warm-up ramp-up sets (`40%` / `65%`), and 1-tap weight increases when all sets hit the top of the rep range safely.
-- **Gym-Friendly Set Controls:** `-` / `+` weight steppers, Copy Set 1 to All, dynamic Add/Remove Set, and auto-starting Rest Timer with Web Audio chimes & vibration.
-- **Timers Tab:** Rest Timer, HIIT Bike Interval Timer (`30s sprint / 60s easy`), and Boxing Round Timer.
-- **60fps Biomechanical Animations:** Built-in neutral-spine Canvas exercise animations with play/pause & `0.5x` slow motion.
-- **Nutrition & Progress Tab:** Quick-tap daily Protein (`160g`) & Water (`3.5L`) tracker with budget Australian foods, Weight + Back Pain dual trend chart, Workout History, and JSON Backup/Restore.
+- **4-Day Weekly Split Planner:**
+  - **Day 1:** Chest & Triceps
+  - **Day 2:** Shoulders & Abs
+  - **Day 3:** Back & Biceps
+  - **Day 4:** Leg Day
+  - Plus **8-Min Spine-Safe Warm-Up & 90-90 Decompression**
+- **Dedicated Ali Boxing Camp Tab:** Ringside round timer (2:00 / 2:30 / 3:00 with bell & 10-second warning clapper), rotating live combo callouts, 6 interactive Muhammad Ali drills (Double Jab, 1-2 Cross, 1-2-3 Hook, Ali Lean-Back Pull Counter, Ali Shuffle, 1-6-3 Power Rip), punch number reference (`1–6`), plus Rest Timer & HIIT Bike Intervals.
+- **Muhammad Ali Animated Form Models (60fps Canvas):** Custom sculpted Ali athlete (white Everlast trunks, boxing boots, crimson gloves/wraps) powering every gym lift and boxing drill with Play/Pause and `0.5×` slow motion.
+- **One-Handed Fight Night Focus Mode:** Full-screen frosted-glass set logger right over the Ali wallpaper with big `- / +` steppers and live rest countdown ring.
+- **Double Progression & Back Pain Guard:** Inline `SET | PREV | KG | REPS | ✓` table, PR / Est 1RM tracking, 1-tap `+2.5 kg` Level-Up, and automatic `-15%` deload when Back Guard is set to `4+`.
+- **Fuel, Trends & Guide:** Quick-tap Protein (`160g`) & Water (`3.5L`) tracker, Weight + Back Pain SVG dual trend chart, Fat-Loss Macro Calculator, Session History, 7 Forbidden Moves, and JSON Backup/Restore.
 
-## Live URL
-Deployed to GitHub Pages on `Mehran-sorabi/training2`:
-`https://mehran-sorabi.github.io/training2/`
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+## Production Build
+
+```bash
+npm run build
+npm run preview
+```

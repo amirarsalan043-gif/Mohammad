@@ -1,5 +1,4 @@
 /* SpineSafe Pro v4 — Dedicated 60fps Biomechanical Form Animation Engine (Canvas 2D) */
-(function () {
   function lerp(a, b, t) {
     return a + (b - a) * t;
   }
@@ -351,13 +350,96 @@
       spineGuide: true,
       poseA: { head: [180, 38], neck: [180, 56], hip: [180, 110], lSh: [160, 62], lEl: [154, 92], lHa: [152, 120], rSh: [200, 62], rEl: [206, 94], rHa: [208, 124], lKn: [170, 144], lFt: [164, 178], rKn: [192, 142], rFt: [198, 174] },
       poseB: { head: [180, 36], neck: [180, 54], hip: [180, 108], lSh: [160, 60], lEl: [154, 90], lHa: [152, 118], rSh: [200, 60], rEl: [206, 92], rHa: [208, 122], lKn: [172, 140], lFt: [168, 172], rKn: [190, 144], rFt: [194, 178] }
+    },
+
+    /* ============ MUHAMMAD ALI BOXING DRILLS ============ */
+    aliJab: {
+      duration: 1.5,
+      isBoxing: true,
+      punchHand: 'rHa',
+      phases: ['Ali Guard — light on balls of feet', 'Whip lightning Lead Jab straight out!', 'Full extension — chin tucked behind shoulder', 'Snap glove instantly back to cheek'],
+      prop: 'boxingRing',
+      highlight: ['rHa', 'rSh'],
+      spineGuide: true,
+      poseA: { head: [162, 46], neck: [158, 64], hip: [154, 114], lSh: [144, 68], lEl: [154, 92], lHa: [172, 68], rSh: [172, 68], rEl: [188, 90], rHa: [206, 68], lKn: [134, 146], lFt: [120, 178], rKn: [180, 146], rFt: [196, 178] },
+      poseB: { head: [170, 46], neck: [166, 64], hip: [160, 114], lSh: [148, 68], lEl: [158, 92], lHa: [174, 64], rSh: [184, 66], rEl: [226, 62], rHa: [268, 56], lKn: [138, 148], lFt: [124, 178], rKn: [192, 146], rFt: [212, 178] }
+    },
+    aliOneTwo: {
+      duration: 2.1,
+      isBoxing: true,
+      comboMode: true,
+      punchHandB: 'rHa',
+      punchHandC: 'lHa',
+      phases: ['Guard Up — rhythmic Ali bounce', '1: Snap Lead Jab straight down the pipe!', '2: Pivot rear heel & fire Rear Cross!', 'Reset cleanly back to high guard'],
+      prop: 'boxingRing',
+      highlight: ['rHa', 'lHa'],
+      spineGuide: true,
+      poseA: { head: [158, 46], neck: [154, 64], hip: [150, 114], lSh: [140, 68], lEl: [150, 92], lHa: [168, 68], rSh: [168, 68], rEl: [184, 90], rHa: [202, 68], lKn: [130, 146], lFt: [116, 178], rKn: [176, 146], rFt: [192, 178] },
+      poseB: { head: [166, 46], neck: [162, 64], hip: [158, 114], lSh: [144, 68], lEl: [154, 92], lHa: [170, 64], rSh: [180, 66], rEl: [222, 62], rHa: [262, 56], lKn: [134, 148], lFt: [120, 178], rKn: [188, 146], rFt: [206, 178] },
+      poseC: { head: [174, 48], neck: [170, 66], hip: [166, 114], lSh: [184, 66], lEl: [230, 62], lHa: [274, 58], rSh: [156, 70], rEl: [162, 92], rHa: [176, 64], lKn: [148, 148], lFt: [128, 176], rKn: [194, 146], rFt: [210, 178] }
+    },
+    aliHook: {
+      duration: 2.3,
+      isBoxing: true,
+      comboMode: true,
+      punchHandB: 'lHa',
+      punchHandC: 'rHa',
+      phases: ['Guard tight — set range with Jab (1)', '2: Drive Cross cleanly through target', '3: Pivot lead foot — whip 90° Lead Hook!', 'Retract gloves to chin — stay balanced'],
+      prop: 'boxingRing',
+      highlight: ['rHa', 'lHa', 'hip'],
+      spineGuide: true,
+      poseA: { head: [160, 46], neck: [156, 64], hip: [152, 114], lSh: [142, 68], lEl: [152, 92], lHa: [170, 68], rSh: [170, 68], rEl: [186, 90], rHa: [204, 68], lKn: [132, 146], lFt: [118, 178], rKn: [178, 146], rFt: [194, 178] },
+      poseB: { head: [172, 48], neck: [168, 66], hip: [164, 114], lSh: [182, 66], lEl: [226, 62], lHa: [268, 58], rSh: [154, 70], rEl: [162, 92], rHa: [176, 64], lKn: [146, 148], lFt: [126, 176], rKn: [192, 146], rFt: [208, 178] },
+      poseC: { head: [164, 48], neck: [160, 66], hip: [158, 114], lSh: [146, 70], lEl: [156, 90], lHa: [170, 62], rSh: [178, 66], rEl: [214, 64], rHa: [236, 56], lKn: [138, 148], lFt: [122, 178], rKn: [182, 146], rFt: [198, 176] }
+    },
+    aliSlipCounter: {
+      duration: 2.2,
+      isBoxing: true,
+      comboMode: true,
+      punchHandB: null,
+      punchHandC: 'lHa',
+      phases: ['Float on toes — eyes locked on opponent', 'Ali Pull-Back! Slip incoming jab by inches', 'SPRING FORWARD — fire sharp Right Cross (2)!', 'Reset guard & circle out cleanly'],
+      prop: 'boxingRing',
+      highlight: ['head', 'lHa', 'hip'],
+      spineGuide: true,
+      poseA: { head: [166, 46], neck: [162, 64], hip: [158, 114], lSh: [148, 68], lEl: [158, 92], lHa: [176, 68], rSh: [176, 68], rEl: [192, 90], rHa: [210, 68], lKn: [138, 146], lFt: [124, 178], rKn: [184, 146], rFt: [200, 178] },
+      poseB: { head: [134, 52], neck: [138, 70], hip: [150, 118], lSh: [126, 74], lEl: [138, 98], lHa: [156, 74], rSh: [152, 74], rEl: [170, 96], rHa: [188, 76], lKn: [134, 150], lFt: [122, 178], rKn: [182, 148], rFt: [200, 178] },
+      poseC: { head: [180, 48], neck: [176, 66], hip: [172, 114], lSh: [190, 66], lEl: [236, 62], lHa: [280, 58], rSh: [162, 70], rEl: [170, 92], rHa: [184, 64], lKn: [154, 148], lFt: [134, 176], rKn: [200, 146], rFt: [216, 178] }
+    },
+    aliShuffle: {
+      duration: 1.4,
+      isBoxing: true,
+      comboMode: true,
+      punchHandB: null,
+      punchHandC: 'rHa',
+      phases: ['THE ALI SHUFFLE! Rapid light forefoot swap', 'Switch lead & rear feet — knees soft & springy', 'Explode out of the shuffle with lightning Jab!', 'Float like a butterfly — keep spine tall'],
+      prop: 'boxingRing',
+      highlight: ['lFt', 'rFt', 'rHa'],
+      spineGuide: true,
+      poseA: { head: [164, 44], neck: [160, 62], hip: [158, 112], lSh: [146, 66], lEl: [156, 90], lHa: [174, 68], rSh: [174, 66], rEl: [190, 88], rHa: [206, 68], lKn: [134, 144], lFt: [116, 176], rKn: [186, 144], rFt: [206, 176] },
+      poseB: { head: [166, 40], neck: [162, 58], hip: [160, 108], lSh: [148, 62], lEl: [158, 86], lHa: [176, 64], rSh: [176, 62], rEl: [192, 84], rHa: [208, 64], lKn: [184, 140], lFt: [202, 172], rKn: [136, 140], rFt: [118, 172] },
+      poseC: { head: [172, 44], neck: [168, 62], hip: [164, 112], lSh: [150, 66], lEl: [160, 90], lHa: [176, 64], rSh: [184, 64], rEl: [226, 60], rHa: [268, 54], lKn: [138, 146], lFt: [122, 178], rKn: [194, 144], rFt: [212, 178] }
+    },
+    aliUppercut: {
+      duration: 2.3,
+      isBoxing: true,
+      comboMode: true,
+      punchHandB: 'lHa',
+      punchHandC: 'rHa',
+      phases: ['Dip slightly through knees (keep spine neutral)', '6: Drive Rear Uppercut upward through the middle!', '3: Follow immediately with tight Lead Hook!', 'Back to guard — pivot off centerline'],
+      prop: 'boxingRing',
+      highlight: ['lHa', 'rHa', 'hip'],
+      spineGuide: true,
+      poseA: { head: [162, 50], neck: [158, 68], hip: [154, 118], lSh: [144, 72], lEl: [156, 98], lHa: [176, 86], rSh: [172, 72], rEl: [188, 94], rHa: [204, 70], lKn: [134, 150], lFt: [120, 178], rKn: [182, 150], rFt: [198, 178] },
+      poseB: { head: [170, 44], neck: [166, 62], hip: [164, 110], lSh: [176, 66], lEl: [208, 92], lHa: [232, 54], rSh: [154, 68], rEl: [164, 88], rHa: [178, 62], lKn: [144, 144], lFt: [126, 176], rKn: [192, 144], rFt: [206, 178] },
+      poseC: { head: [164, 46], neck: [160, 64], hip: [158, 112], lSh: [148, 68], lEl: [158, 88], lHa: [172, 62], rSh: [178, 64], rEl: [214, 64], rHa: [242, 56], lKn: [138, 146], lFt: [122, 178], rKn: [184, 146], rFt: [200, 178] }
     }
   };
 
   function drawDumbbell(ctx, x, y, color, r = 10) {
     ctx.save();
     ctx.fillStyle = color;
-    ctx.strokeStyle = '#0f172a';
+    ctx.strokeStyle = '#14151c';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(x - r, y - 5, r * 2, 10, 4);
@@ -377,6 +459,36 @@
     ctx.moveTo(24, 182);
     ctx.lineTo(336, 182);
     ctx.stroke();
+
+    if (prop === 'boxingRing') {
+      // Dramatic overhead arena spotlight
+      const spot = ctx.createRadialGradient(180, 20, 10, 180, 90, 165);
+      spot.addColorStop(0, 'rgba(225, 29, 46, 0.20)');
+      spot.addColorStop(0.55, 'rgba(255, 255, 255, 0.05)');
+      spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, 360, 205);
+
+      // Ring ropes (3 horizontal taut ropes)
+      [74, 104, 134].forEach((ry, idx) => {
+        ctx.strokeStyle = idx === 0 ? 'rgba(225, 29, 46, 0.42)' : 'rgba(226, 232, 240, 0.20)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(16, ry);
+        ctx.lineTo(344, ry);
+        ctx.stroke();
+      });
+
+      // Left & right ring corner posts
+      ctx.fillStyle = '#1e2028';
+      ctx.fillRect(14, 58, 10, 124);
+      ctx.fillStyle = '#e11d2e';
+      ctx.fillRect(336, 58, 10, 124);
+
+      // Ring canvas floor mat
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.fillRect(16, 178, 328, 10);
+    }
 
     if (prop === 'mat') {
       ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
@@ -769,23 +881,100 @@
     ctx.stroke();
   }
 
-  function drawFigure(ctx, pose, animDef, accent, blend) {
-    const backLimb = '#64748b';
-    const frontLimb = '#e2e8f0';
-    const torsoColor = '#f8fafc';
+  function drawAliBoot(ctx, ankle, knee, isFront) {
+    const dx = ankle[0] - knee[0];
+    const dy = ankle[1] - knee[1];
+    const len = Math.hypot(dx, dy) || 1;
+    // High-top shaft slightly up the shin
+    const topX = ankle[0] - (dx / len) * 9;
+    const topY = ankle[1] - (dy / len) * 9;
+    ctx.save();
+    ctx.strokeStyle = isFront ? '#f8fafc' : '#cbd5e1';
+    ctx.lineWidth = isFront ? 8.5 : 7.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(ankle[0], ankle[1]);
+    ctx.stroke();
+    // Black boot trim & sole
+    ctx.fillStyle = '#090a0d';
+    ctx.beginPath();
+    ctx.roundRect(ankle[0] - 5, ankle[1] + 1, 13, 4, 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAliGlove(ctx, hand, elbow, isFront) {
+    const angle = Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]);
+    ctx.save();
+    ctx.translate(hand[0], hand[1]);
+    ctx.rotate(angle);
+    // White Everlast wrist tape
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(-10, -4.5, 6, 9, 2);
+    ctx.fill();
+    // Crimson boxing glove mitt
+    ctx.fillStyle = isFront ? '#e11d2e' : '#9f1239';
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(2, 0, 9.5, 7.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Specular glove highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(3, -2.5, 4.5, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAliShorts(ctx, hip, lKn, rKn) {
+    const lMid = [lerp(hip[0], lKn[0], 0.42), lerp(hip[1], lKn[1], 0.42)];
+    const rMid = [lerp(hip[0], rKn[0], 0.42), lerp(hip[1], rKn[1], 0.42)];
+    ctx.save();
+    // Iconic white Everlast boxing trunks
+    drawLimb(ctx, hip, lMid, 12.5, '#cbd5e1');
+    drawLimb(ctx, hip, rMid, 13.5, '#f8fafc');
+    // Black Everlast waistband
+    ctx.fillStyle = '#0b0c10';
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(hip[0], hip[1] - 2, 10.5, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Crimson side trim accent
+    ctx.fillStyle = '#e11d2e';
+    ctx.beginPath();
+    ctx.arc(hip[0], hip[1] - 2, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFigure(ctx, pose, animDef, accent, blend, activePunchHand) {
+    // Sculpted Muhammad Ali ("Clay") Fight Night athletic model
+    const backSkin = '#8d5b3e';
+    const frontSkin = '#c6885f';
+    const torsoSkin = '#b97b52';
 
     // Back limbs
-    drawLimb(ctx, pose.hip, pose.lKn, 8, backLimb);
-    drawLimb(ctx, pose.lKn, pose.lFt, 7, backLimb);
-    drawLimb(ctx, pose.lSh, pose.lEl, 6.5, backLimb);
-    drawLimb(ctx, pose.lEl, pose.lHa, 5.5, backLimb);
+    drawLimb(ctx, pose.hip, pose.lKn, 9.5, backSkin);
+    drawLimb(ctx, pose.lKn, pose.lFt, 7.5, backSkin);
+    drawAliBoot(ctx, pose.lFt, pose.lKn, false);
+    drawLimb(ctx, pose.lSh, pose.lEl, 7.5, backSkin);
+    drawLimb(ctx, pose.lEl, pose.lHa, 6.2, backSkin);
+    if (animDef.isBoxing) {
+      drawAliGlove(ctx, pose.lHa, pose.lEl, false);
+    }
 
-    // Torso (curved Bezier for Cat-Camel, straight neutral line for all others!)
+    // Athletic tapered torso (curved Bezier for Cat-Camel, neutral line for all others)
     if (animDef.spineCurveMax) {
       const midX = (pose.neck[0] + pose.hip[0]) / 2;
       const midY = (pose.neck[1] + pose.hip[1]) / 2 + animDef.spineCurveMax * blend;
-      ctx.strokeStyle = torsoColor;
-      ctx.lineWidth = 11;
+      ctx.strokeStyle = torsoSkin;
+      ctx.lineWidth = 14;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(pose.neck[0], pose.neck[1]);
@@ -801,11 +990,13 @@
       ctx.stroke();
       ctx.restore();
     } else {
-      drawLimb(ctx, pose.neck, pose.hip, 11, torsoColor);
-      if (animDef.spineGuide) {
+      drawLimb(ctx, pose.neck, pose.hip, 14, torsoSkin);
+      // Broad athletic shoulders
+      drawLimb(ctx, pose.lSh, pose.rSh, 9, frontSkin);
+      if (animDef.spineGuide && !animDef.isBoxing) {
         ctx.save();
         ctx.strokeStyle = '#22c55e';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.2;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
         ctx.moveTo(pose.neck[0], pose.neck[1]);
@@ -815,32 +1006,75 @@
       }
     }
 
-    // Front limbs
-    drawLimb(ctx, pose.hip, pose.rKn, 8.5, frontLimb);
-    drawLimb(ctx, pose.rKn, pose.rFt, 7.5, frontLimb);
-    drawLimb(ctx, pose.rSh, pose.rEl, 7, frontLimb);
-    drawLimb(ctx, pose.rEl, pose.rHa, 6, frontLimb);
+    // Front leg + iconic White Everlast Boxing Shorts
+    drawLimb(ctx, pose.hip, pose.rKn, 10, frontSkin);
+    drawLimb(ctx, pose.rKn, pose.rFt, 8, frontSkin);
+    drawAliShorts(ctx, pose.hip, pose.lKn, pose.rKn);
+    drawAliBoot(ctx, pose.rFt, pose.rKn, true);
 
-    // Head
-    ctx.fillStyle = '#f8fafc';
+    // Front arm
+    drawLimb(ctx, pose.rSh, pose.rEl, 8, frontSkin);
+    drawLimb(ctx, pose.rEl, pose.rHa, 6.8, frontSkin);
+
+    // Gloves (Boxing) or Crimson Wrist Wraps (Gym lifts)
+    if (animDef.isBoxing) {
+      drawAliGlove(ctx, pose.rHa, pose.rEl, true);
+    } else {
+      ctx.fillStyle = '#e11d2e';
+      ctx.beginPath();
+      ctx.arc(pose.rHa[0], pose.rHa[1], 3.8, 0, Math.PI * 2);
+      ctx.arc(pose.lHa[0], pose.lHa[1], 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Head + Ali's iconic close-cropped haircut silhouette
+    ctx.save();
+    ctx.fillStyle = frontSkin;
     ctx.beginPath();
     ctx.arc(pose.head[0], pose.head[1], 11, 0, Math.PI * 2);
     ctx.fill();
+    // Hair cap
+    ctx.fillStyle = '#111216';
+    ctx.beginPath();
+    ctx.arc(pose.head[0] - 1, pose.head[1] - 2.5, 10.6, Math.PI * 1.05, Math.PI * 1.98);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Dynamic punch speed streak & impact ring during Ali boxing combos!
+    if (animDef.isBoxing && activePunchHand && pose[activePunchHand]) {
+      const pt = pose[activePunchHand];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(225, 29, 46, 0.72)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(pt[0] + 6, pt[1], 14, -Math.PI * 0.45, Math.PI * 0.45);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(pt[0] - 34, pt[1] - 4);
+      ctx.lineTo(pt[0] - 12, pt[1] - 2);
+      ctx.moveTo(pt[0] - 28, pt[1] + 5);
+      ctx.lineTo(pt[0] - 10, pt[1] + 3);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Active muscle / joint glow indicators
-    if (animDef.highlight) {
+    if (animDef.highlight && !animDef.isBoxing) {
       for (const j of animDef.highlight) {
         const pt = pose[j];
         if (!pt) continue;
         ctx.save();
         ctx.fillStyle = accent;
-        ctx.globalAlpha = 0.28;
+        ctx.globalAlpha = 0.25;
         ctx.beginPath();
-        ctx.arc(pt[0], pt[1], 13, 0, Math.PI * 2);
+        ctx.arc(pt[0], pt[1], 12, 0, Math.PI * 2);
         ctx.fill();
-        ctx.globalAlpha = 0.95;
+        ctx.globalAlpha = 0.9;
         ctx.beginPath();
-        ctx.arc(pt[0], pt[1], 4.2, 0, Math.PI * 2);
+        ctx.arc(pt[0], pt[1], 3.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -917,7 +1151,7 @@
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#090d16');
+      grad.addColorStop(1, '#090a0d');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
@@ -933,31 +1167,61 @@
       const u = this.getProgress();
       let blend = 0;
       let phaseIdx = 0;
-      if (u < 0.12) { blend = 0; phaseIdx = 0; }
-      else if (u < 0.46) { blend = smoothstep((u - 0.12) / 0.34); phaseIdx = 1; }
-      else if (u < 0.64) { blend = 1; phaseIdx = 2; }
-      else { blend = 1 - smoothstep((u - 0.64) / 0.36); phaseIdx = 3; }
+      let pose;
+      let activePunchHand = null;
 
-      const pose = this.animDef.mode === 'cycleBike'
-        ? solveBikePose(this.animDef.poseA, u)
-        : interpPose(this.animDef.poseA, this.animDef.poseB, blend);
+      if (this.animDef.comboMode && this.animDef.poseC) {
+        // 3-keyframe Ali boxing combo: Guard (A) -> Punch 1 / Slip (B) -> Punch 2 (C) -> Guard (A)
+        if (u < 0.14) {
+          pose = this.animDef.poseA;
+          phaseIdx = 0;
+        } else if (u < 0.42) {
+          const t = smoothstep((u - 0.14) / 0.28);
+          pose = interpPose(this.animDef.poseA, this.animDef.poseB, t);
+          phaseIdx = 1;
+          if (t > 0.65) activePunchHand = this.animDef.punchHandB || null;
+        } else if (u < 0.72) {
+          const t = smoothstep((u - 0.42) / 0.30);
+          pose = interpPose(this.animDef.poseB, this.animDef.poseC, t);
+          phaseIdx = 2;
+          if (t > 0.65) activePunchHand = this.animDef.punchHandC || null;
+        } else {
+          const t = smoothstep((u - 0.72) / 0.28);
+          pose = interpPose(this.animDef.poseC, this.animDef.poseA, t);
+          phaseIdx = 3;
+        }
+      } else {
+        if (u < 0.12) { blend = 0; phaseIdx = 0; }
+        else if (u < 0.46) { blend = smoothstep((u - 0.12) / 0.34); phaseIdx = 1; }
+        else if (u < 0.64) { blend = 1; phaseIdx = 2; }
+        else { blend = 1 - smoothstep((u - 0.64) / 0.36); phaseIdx = 3; }
+
+        pose = this.animDef.mode === 'cycleBike'
+          ? solveBikePose(this.animDef.poseA, u)
+          : interpPose(this.animDef.poseA, this.animDef.poseB, blend);
+
+        if (this.animDef.isBoxing && blend > 0.72) {
+          activePunchHand = this.animDef.punchHand || 'rHa';
+        }
+      }
 
       drawProp(ctx, this.animDef.prop, pose, this.accent, u);
-      drawFigure(ctx, pose, this.animDef, this.accent, blend);
+      drawFigure(ctx, pose, this.animDef, this.accent, blend, activePunchHand);
 
-      // Neutral Spine Badge (top-left)
+      // Top-left Ali Model Badge
       ctx.save();
-      ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
-      ctx.strokeStyle = 'rgba(34, 197, 94, 0.45)';
+      const isBox = Boolean(this.animDef.isBoxing);
+      ctx.fillStyle = isBox ? 'rgba(225, 29, 46, 0.22)' : 'rgba(34, 197, 94, 0.16)';
+      ctx.strokeStyle = isBox ? 'rgba(225, 29, 46, 0.55)' : 'rgba(34, 197, 94, 0.45)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(10, 10, 114, 21, 10);
+      ctx.roundRect(10, 10, isBox ? 128 : 134, 21, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#4ade80';
-      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.fillStyle = isBox ? '#ff7a86' : '#4ade80';
+      ctx.font = 'bold 9.5px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('NEUTRAL SPINE ✓', 67, 24);
+      ctx.fillText(isBox ? 'ALI FIGHT MODEL 🥊' : 'ALI MODEL • SPINE ✓', isBox ? 74 : 77, 24);
       ctx.restore();
 
       // Progress line at bottom
@@ -979,7 +1243,4 @@
       this.rafId = null;
     }
   }
-
-  window.ExercisePlayer = ExercisePlayer;
-  window.__SPINESAFE_ANIMS = ANIMATIONS;
-})();
+export { ExercisePlayer, ANIMATIONS };

@@ -4267,3 +4267,214 @@ button, input, select {
   color: var(--mint);
   border-color: var(--mint-border);
 }
+
+/* ===================================================
+   GLOBAL MAIN COLOR FOR FIGHT / TIMERS + COMPLEMENTARY ACCENTS
+   =================================================== */
+.accent-gold { color: var(--accent-gold); }
+.accent-teal { color: var(--accent-teal); }
+
+.neu-circle-icon.gold,
+.neu-plus-badge.gold {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-gold) 88%, white), color-mix(in srgb, var(--accent-gold) 78%, black));
+  color: #1f1404;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent-gold) 42%, transparent), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.neu-circle-icon.teal,
+.neu-plus-badge.teal {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-teal) 86%, white), color-mix(in srgb, var(--accent-teal) 76%, black));
+  color: #06211e;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent-teal) 40%, transparent), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.neu-tile-stat.gold { color: var(--accent-gold); }
+.neu-tile-stat.teal { color: var(--accent-teal); }
+
+.bar-fill.mint {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-teal) 78%, black), var(--accent-teal));
+}
+
+.bar-fill.green {
+  background: linear-gradient(90deg, var(--mint-deep), var(--mint-light));
+}
+
+.fight-set-bar.done {
+  background: var(--accent-teal);
+}
+
+.fight-pain-pill,
+.wake-badge {
+  color: var(--accent-teal);
+}
+
+/* Follow --main-color inside Start Fight, Boxing Coach, Conditioning & Workout Modals */
+.focus-cta,
+.btn-crimson,
+.finish-btn,
+.fight-save-icon {
+  background: linear-gradient(135deg, var(--mint-light), var(--mint-deep));
+  color: var(--main-text-on-color);
+  box-shadow: 0 0 22px var(--mint-glow), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.focus-cta.done-cta,
+.fight-cta-btn.done {
+  background: linear-gradient(135deg, var(--accent-teal), color-mix(in srgb, var(--accent-teal) 74%, black));
+  color: #06211e;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent-teal) 45%, transparent);
+}
+
+.crimson-pill,
+.status-pill.crimson,
+.locked-status-pill,
+.in-progress-pill {
+  background: var(--mint-soft);
+  border-color: var(--mint-border);
+  color: var(--mint-light);
+}
+
+.fight-pr-pill {
+  background: color-mix(in srgb, var(--accent-gold) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent-gold) 52%, transparent);
+  color: var(--accent-gold);
+}
+
+.fight-pr-pill.green-pr {
+  background: color-mix(in srgb, var(--accent-teal) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent-teal) 52%, transparent);
+  color: var(--accent-teal);
+}
+
+.combo-kicker,
+.rest-kicker {
+  color: var(--accent-gold);
+}
+
+.live-ring-panel {
+  border-color: var(--mint-border);
+}
+
+.live-ring-panel.break,
+.live-ring-panel.finished {
+  border-color: color-mix(in srgb, var(--accent-teal) 55%, transparent);
+}
+
+.status-pill.green {
+  background: color-mix(in srgb, var(--accent-teal) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent-teal) 50%, transparent);
+  color: var(--accent-teal);
+}
+
+.mode-choice-btn.active,
+.tool-chip.active,
+.tool-chip.primary-chip {
+  background: var(--mint-soft);
+  border-color: var(--mint-border);
+  color: #fff;
+}
+
+.preset-pill.active,
+.ali-guide-fab.active,
+.fight-ghost-btn.active,
+.set-check-btn.checked {
+  background: linear-gradient(135deg, var(--mint-light), var(--mint-deep));
+  border-color: var(--mint);
+  color: var(--main-text-on-color);
+  box-shadow: 0 4px 14px var(--mint-glow);
+}
+
+.floating-rest-bar {
+  border-color: var(--mint-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 22px var(--mint-glow);
+}
+
+.rest-progress-fill {
+  background: linear-gradient(90deg, var(--mint-deep), var(--mint-light));
+}
+
+.toast-pill {
+  border-color: var(--mint-border);
+}
+
+.punch-key-tile strong {
+  background: color-mix(in srgb, var(--accent-gold) 18%, transparent);
+  color: var(--accent-gold);
+}
+
+.focus-dot.now { background: var(--mint); }
+.focus-dot.done { background: var(--accent-teal); }
+.ex-card.open { border-color: var(--mint-border); }
+.set-input:focus,
+.input-field input:focus { border-color: var(--mint); }
+
+/* ===================================================
+   SWIPEABLE 3-ORB CAROUSEL (HORIZONTAL ROW) + SLIDES
+   =================================================== */
+.neu-orb-carousel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.neu-orb-carousel .neu-orb {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease;
+}
+
+.orb-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.orb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.orb-dot.active {
+  width: 22px;
+  background: var(--mint);
+  box-shadow: 0 0 10px var(--mint-glow);
+}
+
+.slide-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  touch-action: pan-y;
+}
+
+.slide-left {
+  animation: slideInFromRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide-right {
+  animation: slideInFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideInFromRight {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInFromLeft {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: translateX(0); }
+}

@@ -67,9 +67,11 @@ function primeHtmlAudio(el) {
       const p = el.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          el.pause();
+          if (el.src === SILENT_WAV) {
+            el.pause();
+            el.currentTime = 0;
+          }
           el.muted = false;
-          el.currentTime = 0;
         }).catch(() => {
           el.muted = false;
         });

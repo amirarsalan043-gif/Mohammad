@@ -1,7 +1,8 @@
 /* SpineSafe Pro — Fight Night Edition Design System */
 :root {
   /* 👇 3 SWIPEABLE THEME COLORS — tweak any of these 3 lines! */
-  --main-color: #bc511c;         /* Copper (4-Day Split / Voice Coach) */
+  --slide-copper: #bc511c;       /* Copper (4-Day Split / Voice Coach) */
+  --main-color: var(--slide-copper);
   --main-text-on-color: #fff8f3; /* crisp ivory text on copper & crimson */
 
   --accent-gold: #bfaf1a;        /* Gold (Boxing / Ali Drills) */
@@ -4214,9 +4215,9 @@ button, input, select {
    Each orb keeps its fixed color, and its slide content follows it!
    =================================================== */
 .neu-orb.copper {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--main-color) 84%, white), color-mix(in srgb, var(--main-color) 76%, black));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--slide-copper) 84%, white), color-mix(in srgb, var(--slide-copper) 76%, black));
   color: #fff8f3;
-  box-shadow: 0 0 26px color-mix(in srgb, var(--main-color) 50%, transparent), 0 10px 22px rgba(0, 0, 0, 0.52);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--slide-copper) 50%, transparent), 0 10px 22px rgba(0, 0, 0, 0.52);
 }
 
 .neu-orb.gold {
@@ -4233,7 +4234,7 @@ button, input, select {
 
 /* Dynamic slide theme scopes — recolors ALL content inside the active slide! */
 .theme-slide-copper {
-  --main-color: #bc511c;
+  --main-color: var(--slide-copper);
   --main-text-on-color: #fff8f3;
 }
 

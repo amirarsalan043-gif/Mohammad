@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Dumbbell, Swords, TrendingUp, Shield, X } from 'lucide-react';
+import { Dumbbell, Swords, Heart, X } from 'lucide-react';
 import { TRAINING_DATA } from './data/program';
 import { useTrainingStore } from './hooks/useTrainingStore';
 import { useRestTimer } from './hooks/useRestTimer';
@@ -159,6 +159,7 @@ export default function App() {
                 navigate({ view: 'day', dayId });
               }}
               onOpenBoxing={() => navigate({ view: 'boxing-hub' })}
+              onOpenGuide={() => navigate({ view: 'guide', section: 'hub' })}
               onToggleSound={store.toggleSound}
               onToggleLang={store.toggleLang}
             />
@@ -205,6 +206,8 @@ export default function App() {
               onOpenLiveCoach={(focus) => navigate({ view: 'boxing-live', focus })}
               onOpenDrills={() => navigate({ view: 'boxing-drills' })}
               onOpenConditioning={() => navigate({ view: 'conditioning' })}
+              onOpenGuide={() => navigate({ view: 'guide', section: 'hub' })}
+              onBack={() => navigate({ view: 'home' })}
             />
           )}
 
@@ -255,6 +258,8 @@ export default function App() {
             <ProgressView
               section={route.section || 'hub'}
               onSelectSection={(section) => navigate({ view: 'progress', section })}
+              onOpenGuide={() => navigate({ view: 'guide', section: 'hub' })}
+              onBackHome={() => navigate({ view: 'home' })}
               state={state}
               onAddNutrition={store.addNutrition}
               onResetNutrition={() => {
@@ -267,12 +272,15 @@ export default function App() {
             />
           )}
 
-          {/* PAGE 9: GUIDE HUB + SUB-PAGES */}
+          {/* PAGE 9: GUIDE & SETTINGS HUB + SUB-PAGES */}
           {route.view === 'guide' && (
             <GuideView
               section={route.section || 'hub'}
               onSelectSection={(section) => navigate({ view: 'guide', section })}
+              onBackHome={() => navigate({ view: 'home' })}
               state={state}
+              onToggleSound={store.toggleSound}
+              onToggleLang={store.toggleLang}
               onImportState={store.importFullState}
               onResetWeek={store.resetWeekChecks}
               onNotify={notify}
@@ -283,24 +291,36 @@ export default function App() {
         {/* Toast Notification */}
         {toast && <div className="toast-pill">{toast}</div>}
 
-        {/* Bottom Navigation Bar */}
-        <nav className="bottom-nav" aria-label="Main navigation">
-          {[
-            { id: 'home', label: 'Planner', icon: Dumbbell, target: { view: 'home' } },
-            { id: 'boxing', label: 'Boxing', icon: Swords, target: { view: 'boxing-hub' } },
-            { id: 'progress', label: 'Fuel & Stats', icon: TrendingUp, target: { view: 'progress', section: 'hub' } },
-            { id: 'guide', label: 'Guide', icon: Shield, target: { view: 'guide', section: 'hub' } }
-          ].map(({ id, label, icon: Icon, target }) => (
-            <button
-              key={id}
-              type="button"
-              className={`nav-item ${activeNavTab === id ? 'active' : ''}`}
-              onClick={() => navigate(target)}
-            >
-              <Icon size={18} strokeWidth={activeNavTab === id ? 2.4 : 1.9} />
-              <span>{label}</span>
-            </button>
-          ))}
+        {/* Reference-Matched Neumorphic Bottom Navigation (Raised Glowing Mint Center Dumbbell Orb!) */}
+        <nav className="neu-bottom-nav" aria-label="Main navigation">
+          <button
+            type="button"
+            className={`neu-nav-side ${activeNavTab === 'boxing' ? 'active' : ''}`}
+            onClick={() => navigate({ view: 'boxing-hub' })}
+            aria-label="Boxing Camp"
+          >
+            <Swords size={22} strokeWidth={activeNavTab === 'boxing' ? 2.4 : 1.9} />
+            <span>Boxing</span>
+          </button>
+
+          <button
+            type="button"
+            className={`neu-nav-center-orb ${activeNavTab === 'home' ? 'active' : ''}`}
+            onClick={() => navigate({ view: 'home' })}
+            aria-label="Workout Planner"
+          >
+            <Dumbbell size={26} strokeWidth={2.4} />
+          </button>
+
+          <button
+            type="button"
+            className={`neu-nav-side ${activeNavTab === 'progress' ? 'active' : ''}`}
+            onClick={() => navigate({ view: 'progress', section: 'hub' })}
+            aria-label="Fuel & Stats"
+          >
+            <Heart size={22} strokeWidth={activeNavTab === 'progress' ? 2.4 : 1.9} />
+            <span>Stats</span>
+          </button>
         </nav>
 
         {/* Full-Screen Fight Night Focus Mode Modal */}

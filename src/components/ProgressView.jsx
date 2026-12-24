@@ -1,7 +1,17 @@
 import { useState } from 'react';
-import { Droplets, Plus, RotateCcw, Trophy, Scale, Flame, Calculator, ChevronRight } from 'lucide-react';
+import {
+  ChevronLeft,
+  Settings,
+  Droplets,
+  Plus,
+  RotateCcw,
+  Trophy,
+  Scale,
+  Flame,
+  Calculator
+} from 'lucide-react';
 import { TRAINING_DATA } from '../data/program';
-import { calcMacros, fmtTime, parseNum, todayKey } from '../lib/workout';
+import { calcDayStats, calcMacros, fmtTime, parseNum, todayKey } from '../lib/workout';
 import { PageHeader } from './PageHeader';
 
 const PROTEIN_GOAL = 160;
@@ -32,25 +42,27 @@ function TrendChart({ logs }) {
   return (
     <div className="trend-chart-wrap">
       <div className="trend-legend">
-        <span><i className="dot-crimson" /> Weight (kg)</span>
-        <span><i className="dot-green" /> Back Pain (0–10)</span>
+        <span><i className="dot-mint" /> Weight (kg)</span>
+        <span><i className="dot-crimson" /> Back Pain (0–10)</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="trend-svg">
         <line x1={padX} y1={H - padY} x2={W - padX} y2={H - padY} stroke="rgba(255,255,255,0.08)" />
-        <path d={painPath} fill="none" stroke="#34d399" strokeWidth="2" strokeDasharray="4 3" />
-        <path d={weightPath} fill="none" stroke="#e11d2e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={painPath} fill="none" stroke="#ff6b78" strokeWidth="2" strokeDasharray="4 3" />
+        <path d={weightPath} fill="none" stroke="#3ee6aa" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
         {pts.map((p, i) => (
-          <circle key={p.date} cx={xAt(i)} cy={yWeight(p.weight)} r="3.5" fill="#e11d2e" />
+          <circle key={p.date} cx={xAt(i)} cy={yWeight(p.weight)} r="3.5" fill="#3ee6aa" />
         ))}
       </svg>
     </div>
   );
 }
 
-// Clean Hub + Dedicated Sub-Pages for Fuel, Weight, History & Macros
+// Reference Left & Right Screen Inspired Fuel & Stats Hub + Clean Sub-Pages
 export function ProgressView({
   section = 'hub',
   onSelectSection,
+  onOpenGuide,
+  onBackHome,
   state,
   onAddNutrition,
   onResetNutrition,
@@ -59,6 +71,7 @@ export function ProgressView({
   onNotify
 }) {
   const today = state.dailyNutrition?.[todayKey()] || { protein: 0, waterL: 0 };
+  const [chartTab, setChartTab] = useState('split'); // 'split' | 'weight'
   const [weightInput, setWeightInput] = useState(String(state.calcWeight || 98));
   const [painInput, setPainInput] = useState(String(state.todayPain ?? 0));
 
@@ -80,53 +93,136 @@ export function ProgressView({
   };
 
   if (section === 'hub') {
+    // Build compact vertical mint bar data matching the reference chart
+    const splitBars = [
+      ...TRAINING_DATA.days.map((d) => {
+        const s = calcDayStats(d, state);
+        return { label: d.short, val: `${s.pct}%`, height: Math.max(14, s.pct) };
+      }),
+      {
+        label: 'BOX',
+        val: `${(state.boxingCompletedDrills || []).length}/6`,
+        height: Math.max(14, Math.round(((state.boxingCompletedDrills || []).length / 6) * 100))
+      },
+      {
+        label: 'PRO',
+        val: `${protPct}%`,
+        height: Math.max(14, protPct)
+      }
+    ];
+
+    const recentWeights = (state.healthLogs || []).slice(0, 6).reverse();
+    const weightBars = recentWeights.length
+      ? recentWeights.map((l) => ({
+          label: l.date.slice(5),
+          val: `${l.weight}`,
+          height: Math.max(24, Math.min(100, Math.round(((l.weight - 65) / 50) * 100)))
+        }))
+      : [
+          { label: 'PRO', val: `${macros.proteinG}g`, height: 82 },
+          { label: 'CARB', val: `${macros.carbsG}g`, height: 68 },
+          { label: 'FAT', val: `${macros.fatG}g`, height: 36 },
+          { label: 'H2O', val: `${waterPct}%`, height: Math.max(18, waterPct) },
+          { label: 'PAIN', val: `${state.todayPain}`, height: Math.max(14, state.todayPain * 10) }
+        ];
+
+    const bars = chartTab === 'split' ? splitBars : weightBars;
+
     return (
-      <div className="page-enter padded-view">
-        <div className="hub-page-head">
-          <span className="crimson-pill">FUEL &amp; STATS</span>
-          <h1>Track Progress</h1>
-          <p>Tap any tracker below to open its dedicated view.</p>
+      <div className="page-enter neu-page">
+        {/* Reference Top Bar */}
+        <header className="neu-top-bar">
+          <button type="button" className="neu-sq-btn mint-icon" onClick={onBackHome} aria-label="Back to Planner">
+            <ChevronLeft size={18} />
+          </button>
+          <span className="neu-top-title">STATS</span>
+          <button type="button" className="neu-sq-btn mint-icon" onClick={onOpenGuide} aria-label="Guide & Settings">
+            <Settings size={17} />
+          </button>
+        </header>
+
+        {/* Reference Top Summary Card (like the "Running | 17 Mar" card!) */}
+        <button type="button" className="neu-summary-card" onClick={() => onSelectSection('fuel')}>
+          <div className="neu-summary-row">
+            <span className="neu-summary-title">
+              <Flame size={15} className="accent-mint" /> Today&apos;s Fuel
+            </span>
+            <span className="neu-summary-date mono">{todayKey()}</span>
+          </div>
+          <div className="neu-summary-metrics mono">
+            <span>{today.protein} / {PROTEIN_GOAL}g pro</span>
+            <span>{today.waterL.toFixed(1)} / {WATER_GOAL}L water</span>
+          </div>
+        </button>
+
+        {/* Reference Segmented Tab + Glowing Mint Vertical Bar Chart */}
+        <div className="neu-chart-panel">
+          <div className="neu-seg-bar">
+            <button
+              type="button"
+              className={`neu-seg-btn ${chartTab === 'split' ? 'active' : ''}`}
+              onClick={() => setChartTab('split')}
+            >
+              Weekly
+            </button>
+            <button
+              type="button"
+              className={`neu-seg-btn ${chartTab === 'weight' ? 'active' : ''}`}
+              onClick={() => setChartTab('weight')}
+            >
+              {recentWeights.length ? 'Weight' : 'Macros'}
+            </button>
+          </div>
+
+          <div className="neu-bars-wrap">
+            {bars.map((b, i) => (
+              <div key={`${b.label}-${i}`} className="neu-bar-col">
+                <span className="neu-bar-val mono">{b.val}</span>
+                <div className="neu-bar-track">
+                  <div className="neu-bar-pill" style={{ height: `${b.height}%` }} />
+                </div>
+                <span className="neu-bar-lbl mono">{b.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="stack-view">
-          <button type="button" className="hub-big-card" onClick={() => onSelectSection('fuel')}>
-            <div className="hub-big-icon crimson"><Flame size={20} /></div>
-            <div className="hub-big-body">
-              <div className="hub-kicker mono">{today.protein}/{PROTEIN_GOAL}g PROTEIN • {today.waterL.toFixed(1)}/{WATER_GOAL}L</div>
-              <h3>Daily Protein &amp; Water</h3>
-              <p>Quick-tap protein foods &amp; hydration progress bars.</p>
+        {/* Compact 2x2 Icon Grid for the 4 Trackers (short, zero long bars!) */}
+        <div className="neu-grid-2">
+          <button type="button" className="neu-tile" onClick={() => onSelectSection('fuel')}>
+            <div className="neu-tile-top">
+              <div className="neu-circle-icon glow"><Flame size={18} /></div>
+              <span className="neu-tile-stat mono">{protPct}%</span>
             </div>
-            <ChevronRight size={17} className="home-chevron" />
+            <div className="neu-tile-title">Fuel &amp; Water</div>
+            <div className="neu-tile-sub mono">{today.protein}g • {today.waterL.toFixed(1)}L</div>
           </button>
 
-          <button type="button" className="hub-big-card" onClick={() => onSelectSection('weight')}>
-            <div className="hub-big-icon green"><Scale size={20} /></div>
-            <div className="hub-big-body">
-              <div className="hub-kicker mono">{latestWeight} KG • GOAL {TRAINING_DATA.profile.goalWeightKg} KG</div>
-              <h3>Weight &amp; Back Pain Trend</h3>
-              <p>Daily weigh-in log with dual weight &amp; pain curve.</p>
+          <button type="button" className="neu-tile" onClick={() => onSelectSection('weight')}>
+            <div className="neu-tile-top">
+              <div className="neu-circle-icon"><Scale size={18} /></div>
+              <span className="neu-tile-stat mono">{latestWeight}kg</span>
             </div>
-            <ChevronRight size={17} className="home-chevron" />
+            <div className="neu-tile-title">Weight &amp; Pain</div>
+            <div className="neu-tile-sub mono">Goal {TRAINING_DATA.profile.goalWeightKg}kg</div>
           </button>
 
-          <button type="button" className="hub-big-card" onClick={() => onSelectSection('history')}>
-            <div className="hub-big-icon amber"><Trophy size={20} /></div>
-            <div className="hub-big-body">
-              <div className="hub-kicker mono">{state.history?.length || 0} SESSIONS LOGGED</div>
-              <h3>Workout &amp; Boxing History</h3>
-              <p>Review saved gym workouts, volume totals &amp; boxing camps.</p>
+          <button type="button" className="neu-tile" onClick={() => onSelectSection('history')}>
+            <div className="neu-tile-top">
+              <div className="neu-circle-icon"><Trophy size={18} /></div>
+              <span className="neu-tile-stat mono">{state.history?.length || 0}</span>
             </div>
-            <ChevronRight size={17} className="home-chevron" />
+            <div className="neu-tile-title">History</div>
+            <div className="neu-tile-sub mono">Saved sessions</div>
           </button>
 
-          <button type="button" className="hub-big-card" onClick={() => onSelectSection('macros')}>
-            <div className="hub-big-icon crimson"><Calculator size={20} /></div>
-            <div className="hub-big-body">
-              <div className="hub-kicker mono">{macros.cutKcal} KCAL / DAY • {macros.proteinG}g PRO</div>
-              <h3>Fat-Loss Macro Calculator</h3>
-              <p>Personalized cutting calories, protein, carbs &amp; fats.</p>
+          <button type="button" className="neu-tile" onClick={() => onSelectSection('macros')}>
+            <div className="neu-tile-top">
+              <div className="neu-circle-icon"><Calculator size={18} /></div>
+              <span className="neu-tile-stat mono">{macros.cutKcal}</span>
             </div>
-            <ChevronRight size={17} className="home-chevron" />
+            <div className="neu-tile-title">Cut Macros</div>
+            <div className="neu-tile-sub mono">kcal / day</div>
           </button>
         </div>
       </div>
@@ -156,7 +252,7 @@ export function ProgressView({
                   <strong className="mono">{today.protein} / {PROTEIN_GOAL}g ({protPct}%)</strong>
                 </div>
                 <div className="bar-track">
-                  <div className="bar-fill crimson" style={{ width: `${protPct}%` }} />
+                  <div className="bar-fill green" style={{ width: `${protPct}%` }} />
                 </div>
               </div>
 
@@ -166,7 +262,7 @@ export function ProgressView({
                   <strong className="mono">{today.waterL.toFixed(1)} / {WATER_GOAL}L ({waterPct}%)</strong>
                 </div>
                 <div className="bar-track">
-                  <div className="bar-fill green" style={{ width: `${waterPct}%` }} />
+                  <div className="bar-fill mint" style={{ width: `${waterPct}%` }} />
                 </div>
               </div>
             </div>
@@ -191,7 +287,7 @@ export function ProgressView({
             <div className="timer-action-row">
               <button
                 type="button"
-                className="btn-crimson wide"
+                className="neu-pill-mint wide"
                 onClick={() => {
                   onAddNutrition(0, 0.5);
                   onNotify('+0.5L water logged');
@@ -201,7 +297,7 @@ export function ProgressView({
               </button>
               <button
                 type="button"
-                className="btn-glass wide"
+                className="neu-pill-slate wide"
                 onClick={() => {
                   onAddNutrition(10, 0);
                   onNotify('+10g protein added');
@@ -236,7 +332,7 @@ export function ProgressView({
                 <span>Pain (0–10)</span>
                 <input type="text" inputMode="numeric" className="mono" value={painInput} onChange={(e) => setPainInput(e.target.value)} />
               </label>
-              <button type="submit" className="btn-crimson">Log</button>
+              <button type="submit" className="neu-pill-mint" style={{ height: 36, padding: '0 14px' }}>Log</button>
             </form>
 
             <TrendChart logs={state.healthLogs || []} />
@@ -247,7 +343,7 @@ export function ProgressView({
                   <div key={log.date} className="history-row mono">
                     <span>{log.date}</span>
                     <strong>{log.weight} kg</strong>
-                    <span className={log.pain >= 4 ? 'accent-crimson' : 'accent-green'}>Pain {log.pain}/10</span>
+                    <span className={log.pain >= 4 ? 'accent-crimson' : 'accent-mint'}>Pain {log.pain}/10</span>
                   </div>
                 ))}
               </div>

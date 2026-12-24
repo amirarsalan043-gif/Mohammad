@@ -1,11 +1,34 @@
 import { useRef } from 'react';
-import { ShieldAlert, TrendingUp, Download, Upload, RotateCcw, ChevronRight, Database } from 'lucide-react';
+import {
+  ChevronLeft,
+  ShieldAlert,
+  TrendingUp,
+  Download,
+  Upload,
+  RotateCcw,
+  Database,
+  Globe,
+  Volume2,
+  VolumeX,
+  Plus
+} from 'lucide-react';
 import { TRAINING_DATA } from '../data/program';
 import { PageHeader } from './PageHeader';
 
-// Clean Guide Hub + Dedicated Sub-Pages
-export function GuideView({ section = 'hub', onSelectSection, state, onImportState, onResetWeek, onNotify }) {
+// Dark Neumorphic Guide & Settings Hub (opened via top-right Gear icon!) + Clean Sub-Pages
+export function GuideView({
+  section = 'hub',
+  onSelectSection,
+  onBackHome,
+  state,
+  onToggleSound,
+  onToggleLang,
+  onImportState,
+  onResetWeek,
+  onNotify
+}) {
   const fileRef = useRef(null);
+  const isFa = state.lang === 'fa';
 
   const handleExport = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -37,44 +60,67 @@ export function GuideView({ section = 'hub', onSelectSection, state, onImportSta
 
   if (section === 'hub') {
     return (
-      <div className="page-enter padded-view">
-        <div className="hub-page-head">
-          <span className="crimson-pill">GUIDE &amp; SETTINGS</span>
-          <h1>Safety &amp; Progression</h1>
-          <p>Tap a topic to open its dedicated page.</p>
-        </div>
+      <div className="page-enter neu-page">
+        <header className="neu-top-bar">
+          <button type="button" className="neu-sq-btn mint-icon" onClick={onBackHome} aria-label="Back to Planner">
+            <ChevronLeft size={18} />
+          </button>
+          <span className="neu-top-title">SETTINGS &amp; GUIDE</span>
+          <span style={{ width: 38 }} />
+        </header>
 
-        <div className="stack-view">
-          <button type="button" className="hub-big-card" onClick={() => onSelectSection('progression')}>
-            <div className="hub-big-icon green"><TrendingUp size={20} /></div>
-            <div className="hub-big-body">
-              <div className="hub-kicker mono">DOUBLE PROGRESSION</div>
-              <h3>How to Increase Weights Safely</h3>
-              <p>Rep ceilings, 1-tap Level-Up &amp; Back Guard auto-deload.</p>
-            </div>
-            <ChevronRight size={17} className="home-chevron" />
+        {/* Open Ali Showcase Window */}
+        <div className="neu-compact-spacer" />
+
+        {/* Dual Reference Pills: Language + Sound */}
+        <div className="neu-dual-pills">
+          <button type="button" className="neu-pill-slate" onClick={onToggleLang}>
+            <Globe size={14} />
+            <span>{isFa ? 'English' : 'فارسی'}</span>
           </button>
 
-          <button type="button" className="hub-big-card" onClick={() => onSelectSection('forbidden')}>
-            <div className="hub-big-icon crimson"><ShieldAlert size={20} /></div>
-            <div className="hub-big-body">
-              <div className="hub-kicker mono">SPINE PROTECTION</div>
-              <h3>7 Forbidden Moves &amp; Safe Swaps</h3>
-              <p>Movements that irritate the right lumbar facet and their alternatives.</p>
-            </div>
-            <ChevronRight size={17} className="home-chevron" />
-          </button>
-
-          <button type="button" className="hub-big-card" onClick={() => onSelectSection('backup')}>
-            <div className="hub-big-icon amber"><Database size={20} /></div>
-            <div className="hub-big-body">
-              <div className="hub-kicker mono">DATA &amp; NEW WEEK</div>
-              <h3>JSON Backup, Restore &amp; Weekly Reset</h3>
-              <p>Export your logs or start a fresh week while keeping weights &amp; PRs.</p>
-            </div>
-            <ChevronRight size={17} className="home-chevron" />
+          <button
+            type="button"
+            className={state.soundOn ? 'neu-pill-mint' : 'neu-pill-slate'}
+            onClick={onToggleSound}
+          >
+            {state.soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            <span>Sound {state.soundOn ? 'ON' : 'OFF'}</span>
           </button>
         </div>
+
+        {/* Compact 2-Column Guide Tiles */}
+        <div className="neu-grid-2">
+          <button type="button" className="neu-tile" onClick={() => onSelectSection('progression')}>
+            <div className="neu-tile-top">
+              <div className="neu-circle-icon glow"><TrendingUp size={18} /></div>
+              <span className="neu-tile-stat mono">+2.5kg</span>
+            </div>
+            <div className="neu-tile-title">Progression</div>
+            <div className="neu-tile-sub">Level-up &amp; deload rules</div>
+          </button>
+
+          <button type="button" className="neu-tile" onClick={() => onSelectSection('forbidden')}>
+            <div className="neu-tile-top">
+              <div className="neu-circle-icon warn"><ShieldAlert size={18} /></div>
+              <span className="neu-tile-stat mono">7</span>
+            </div>
+            <div className="neu-tile-title">Forbidden Moves</div>
+            <div className="neu-tile-sub">Spine-safe swaps</div>
+          </button>
+        </div>
+
+        {/* Reference Bottom Action Tile (mint square icon + short text, just like left phone's "+" card!) */}
+        <button type="button" className="neu-plus-card" onClick={() => onSelectSection('backup')}>
+          <div className="neu-plus-badge">
+            <Database size={18} />
+          </div>
+          <div className="neu-row-text">
+            <strong>Backup, Restore &amp; Weekly Reset</strong>
+            <span className="mono">Export JSON • Start fresh week</span>
+          </div>
+          <Plus size={16} className="accent-mint" />
+        </button>
       </div>
     );
   }
@@ -90,7 +136,7 @@ export function GuideView({ section = 'hub', onSelectSection, state, onImportSta
                 <strong>Master the rep ceiling:</strong> Keep weight steady until every set reaches the top rep target (e.g., 12 reps) with crisp neutral-spine form.
               </li>
               <li>
-                <strong>1-Tap Level Up:</strong> Once all sets hit the ceiling cleanly, a green <strong>+2.5 kg Level Up</strong> banner unlocks automatically on that exercise.
+                <strong>1-Tap Level Up:</strong> Once all sets hit the ceiling cleanly, a mint <strong>+2.5 kg Level Up</strong> badge unlocks automatically on that exercise.
               </li>
               <li>
                 <strong>Back Pain Guard:</strong> Set Back Guard to <strong>4+ Deload</strong> on stiff days to auto-reduce suggested loads by 15% and protect your right lumbar facet.
@@ -128,10 +174,10 @@ export function GuideView({ section = 'hub', onSelectSection, state, onImportSta
       <div className="matte-deck" style={{ paddingTop: 12 }}>
         <section className="glass-card">
           <div className="timer-action-row">
-            <button type="button" className="btn-glass wide" onClick={handleExport}>
+            <button type="button" className="neu-pill-slate wide" onClick={handleExport}>
               <Download size={14} /> Export JSON
             </button>
-            <button type="button" className="btn-glass wide" onClick={() => fileRef.current?.click()}>
+            <button type="button" className="neu-pill-mint wide" onClick={() => fileRef.current?.click()}>
               <Upload size={14} /> Restore JSON
             </button>
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={handleImport} />

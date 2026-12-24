@@ -1,4 +1,4 @@
-import { ChevronRight, Check, Volume2, Mic } from 'lucide-react';
+import { Check, Volume2, Mic, Zap, Swords, Shield, Footprints, Flame, Target } from 'lucide-react';
 import { TRAINING_DATA } from '../data/program';
 import { playCoachClips, unlockAudioAndSpeech } from '../lib/sound';
 import { PageHeader } from './PageHeader';
@@ -13,7 +13,16 @@ const DRILL_CLIP_MAP = {
   aliUppercut: 'combo-uppercut'
 };
 
-// Clean Ali Drills List Page (click any drill to open its own dedicated Drill Detail Page!)
+const DRILL_ICONS = {
+  aliJab: Zap,
+  aliOneTwo: Target,
+  aliHook: Swords,
+  aliSlipCounter: Shield,
+  aliShuffle: Footprints,
+  aliUppercut: Flame
+};
+
+// Compact 2x3 Neumorphic Ali Drills Grid (short icon tiles instead of 6 long bars!)
 export function BoxingDrillsListPage({ state, onBack, onOpenDrill, onToggleDrill }) {
   const drills = TRAINING_DATA.boxing.drills;
   const completed = state.boxingCompletedDrills || [];
@@ -21,46 +30,46 @@ export function BoxingDrillsListPage({ state, onBack, onOpenDrill, onToggleDrill
   return (
     <div className="page-enter">
       <PageHeader
-        title="Ali Drills & Combos"
+        title="Ali Drills"
         subtitle={`${completed.length}/${drills.length} completed`}
         backLabel="Boxing"
         onBack={onBack}
       />
 
       <div className="matte-deck" style={{ paddingTop: 12 }}>
-        <div className="section-label-row">
-          <span className="section-label-kicker mono">SELECT A DRILL TO VIEW ALI MODEL</span>
-        </div>
-
-        <div className="boxing-drill-list">
+        <div className="neu-grid-2">
           {drills.map((drill) => {
+            const Icon = DRILL_ICONS[drill.anim] || Swords;
             const isDone = completed.includes(drill.id);
             return (
               <div
                 key={drill.id}
-                className={`boxing-drill-row ${isDone ? 'done' : ''}`}
+                className={`neu-tile ${isDone ? 'done' : ''}`}
                 onClick={() => onOpenDrill(drill.id)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && onOpenDrill(drill.id)}
               >
-                <span className="drill-combo-tag mono">{drill.combo}</span>
-                <div className="drill-row-info">
-                  <strong>{drill.nameEn}</strong>
-                  <span>{drill.level} • {drill.rounds}</span>
+                <div className="neu-tile-top">
+                  <div className={`neu-circle-icon ${isDone ? 'glow' : ''}`}>
+                    <Icon size={17} strokeWidth={2.3} />
+                  </div>
+                  <button
+                    type="button"
+                    className={`neu-inset-box ${isDone ? 'checked' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleDrill(drill.id);
+                    }}
+                    aria-label={`Mark ${drill.nameEn} complete`}
+                  >
+                    {isDone ? <Check size={14} strokeWidth={3} /> : null}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className={`set-check-btn ${isDone ? 'checked' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleDrill(drill.id);
-                  }}
-                  aria-label={`Mark ${drill.nameEn} complete`}
-                >
-                  <Check size={14} strokeWidth={3} />
-                </button>
-                <ChevronRight size={15} className="home-chevron" />
+
+                <span className="neu-combo-tag mono">{drill.combo}</span>
+                <div className="neu-tile-title">{drill.nameEn}</div>
+                <div className="neu-tile-sub mono">{drill.level}</div>
               </div>
             );
           })}

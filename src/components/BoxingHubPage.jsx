@@ -1,34 +1,97 @@
-import { ChevronRight, Mic, Swords, Timer, Bell } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ChevronRight, ChevronDown, Mic, Swords, Timer, Bell } from 'lucide-react';
 import { playBoxingBell, playCoachClips, unlockAudioAndSpeech } from '../lib/sound';
 
 // Clean Boxing Hub Page floating over the expanded Muhammad Ali Fight Night wallpaper!
 export function BoxingHubPage({ state, onOpenLiveCoach, onOpenDrills, onOpenConditioning }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const doneDrills = (state.boxingCompletedDrills || []).length;
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onOutsideClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutsideClick);
+    return () => document.removeEventListener('pointerdown', onOutsideClick);
+  }, [menuOpen]);
 
   const handleTestAudio = () => {
     unlockAudioAndSpeech();
     playBoxingBell(true, 2);
     playCoachClips(true, 'test', { delayMs: 1100 });
+    setMenuOpen(false);
   };
 
   return (
     <div className="page-enter fight-home-page boxing-hub-page">
-      {/* Vertical Right-Side Glass HUD (stays clear of phone notch/status bar & Ali's face) */}
+      {/* Right-Corner Dropdown (positioned safely below phone notch / status bar) */}
       <div className="boxing-hero-stage">
-        <aside className="boxing-side-hud" aria-label="Ali Fight Camp controls">
-          <span className="boxing-side-icon" aria-hidden="true">🥊</span>
-          <span className="boxing-side-title mono">ALI FIGHT CAMP</span>
-          <span className="boxing-side-divider" />
+        <div className="boxing-corner-menu" ref={menuRef}>
           <button
             type="button"
-            className="boxing-side-test-btn"
-            onClick={handleTestAudio}
-            title="Test Brass Bell & Voice Coach"
+            className={`boxing-dropdown-trigger ${menuOpen ? 'open' : ''}`}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
           >
-            <Bell size={15} />
-            <span className="mono">TEST</span>
+            <span>🥊</span>
+            <span>Fight Camp</span>
+            <ChevronDown size={14} className={`dropdown-caret ${menuOpen ? 'open' : ''}`} />
           </button>
-        </aside>
+
+          {menuOpen && (
+            <div className="boxing-dropdown-panel" role="menu">
+              <div className="boxing-dropdown-head">
+                <strong>🥊 ALI FIGHT CAMP</strong>
+                <span className="mono">HANDS-FREE BOXING &amp; HIIT</span>
+              </div>
+
+              <button type="button" className="boxing-dropdown-item accent" onClick={handleTestAudio}>
+                <Bell size={14} />
+                <span>Test Bell &amp; Voice</span>
+              </button>
+
+              <button
+                type="button"
+                className="boxing-dropdown-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenLiveCoach('all');
+                }}
+              >
+                <Mic size={14} />
+                <span>Hands-Free Coach</span>
+              </button>
+
+              <button
+                type="button"
+                className="boxing-dropdown-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenDrills();
+                }}
+              >
+                <Swords size={14} />
+                <span>Ali Drills ({doneDrills}/6)</span>
+              </button>
+
+              <button
+                type="button"
+                className="boxing-dropdown-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenConditioning();
+                }}
+              >
+                <Timer size={14} />
+                <span>Rest &amp; HIIT Bike</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Floating Frosted Glass Hub Sheet */}

@@ -1,42 +1,97 @@
-import { Volume2, VolumeX, ChevronRight, Check, Flame, Swords, Lock } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Volume2, VolumeX, ChevronRight, ChevronDown, Check, Flame, Swords, Lock, Globe } from 'lucide-react';
 import { TRAINING_DATA } from '../data/program';
 import { calcDayStats, getResolvedDayExercises } from '../lib/workout';
 
-// Clean Fight Night Home Planner: Expanded Ali wallpaper + Floating Glass Top HUD + Frosted Bottom Sheet
+// Clean Fight Night Home Planner: Expanded Ali wallpaper + Lowered Right-Corner Dropdown + Frosted Sheet
 export function HomePlannerPage({ state, onOpenDay, onOpenBoxing, onToggleSound, onToggleLang }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const isFa = state.lang === 'fa';
   const warmupStats = calcDayStats(TRAINING_DATA.warmup, state);
   const completedDays = TRAINING_DATA.days.filter((d) => calcDayStats(d, state).pct === 100).length;
   const boxingDoneCount = (state.boxingCompletedDrills || []).length;
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onOutsideClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutsideClick);
+    return () => document.removeEventListener('pointerdown', onOutsideClick);
+  }, [menuOpen]);
+
   return (
     <div className="page-enter fight-home-page">
-      {/* Slim Top Floating Glass HUD (same Fight Night DNA as workout screen!) */}
-      <div className="fight-hud-card" style={{ marginTop: 12 }}>
-        <div className="fight-hud-left">
-          <div className="fight-hud-title">SPINESAFE PRO</div>
-          <div className="fight-hud-sub mono">
-            WEEKLY SPLIT • {completedDays}/4 DAYS DONE
-          </div>
-        </div>
+      {/* Lowered Right-Corner Dropdown (safe below phone notch/status bar & clear of Ali's face) */}
+      <div className="boxing-hero-stage">
+        <div className="boxing-corner-menu" ref={menuRef}>
+          <button
+            type="button"
+            className={`boxing-dropdown-trigger ${menuOpen ? 'open' : ''}`}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
+          >
+            <span className="brand-dot" />
+            <span>SpineSafe Pro</span>
+            <ChevronDown size={14} className={`dropdown-caret ${menuOpen ? 'open' : ''}`} />
+          </button>
 
-        <div className="hero-actions">
-          <button type="button" className="glass-pill-btn" onClick={onToggleLang}>
-            {isFa ? 'EN' : 'فارسی'}
-          </button>
-          <button type="button" className="glass-icon-btn" onClick={onToggleSound} title="Toggle audio & voice">
-            {state.soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          </button>
+          {menuOpen && (
+            <div className="boxing-dropdown-panel" role="menu">
+              <div className="boxing-dropdown-head">
+                <strong>SPINESAFE PRO</strong>
+                <span className="mono">WEEKLY SPLIT • {completedDays}/4 DAYS DONE</span>
+              </div>
+
+              <button
+                type="button"
+                className="boxing-dropdown-item accent"
+                onClick={() => {
+                  onToggleLang();
+                  setMenuOpen(false);
+                }}
+              >
+                <Globe size={14} />
+                <span>{isFa ? 'Switch to English' : 'تغییر زبان به فارسی'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="boxing-dropdown-item"
+                onClick={() => {
+                  onToggleSound();
+                  setMenuOpen(false);
+                }}
+              >
+                {state.soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                <span>{state.soundOn ? 'Sound & Voice: ON' : 'Sound & Voice: OFF'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="boxing-dropdown-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenBoxing();
+                }}
+              >
+                <Swords size={14} />
+                <span>{isFa ? 'کمپ بوکس محمد علی' : 'Ali Boxing Camp'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Open Expanded Muhammad Ali + "NEVER GIVE UP" Showcase Window */}
-      <div className="fight-ali-spacer" />
 
       {/* Floating Frosted Glass Planner Sheet */}
       <div className="fight-planner-sheet">
         <div className="section-label-row">
-          <span className="section-label-kicker mono">4-DAY TRAINING PLANNER</span>
+          <span className={`section-label-kicker ${isFa ? 'fa-text' : 'mono'}`}>
+            {isFa ? 'برنامه ۴ روزه تمرین' : '4-DAY TRAINING PLANNER'}
+          </span>
           <span className="fight-pain-inline mono">● BACK {state.todayPain}/10</span>
         </div>
 
@@ -81,7 +136,9 @@ export function HomePlannerPage({ state, onOpenDay, onOpenBoxing, onToggleSound,
         </div>
 
         <div className="section-label-row" style={{ marginTop: 4 }}>
-          <span className="section-label-kicker mono">BOXING &amp; WARM-UP</span>
+          <span className={`section-label-kicker ${isFa ? 'fa-text' : 'mono'}`}>
+            {isFa ? 'بوکس و گرم کردن' : 'BOXING & WARM-UP'}
+          </span>
         </div>
 
         <button type="button" className="home-feature-card boxing-feature" onClick={onOpenBoxing}>
@@ -89,7 +146,9 @@ export function HomePlannerPage({ state, onOpenDay, onOpenBoxing, onToggleSound,
             <Swords size={19} />
           </div>
           <div className="home-day-info">
-            <div className="home-day-title">Ali Boxing Camp (Hands-Free Voice)</div>
+            <div className={`home-day-title ${isFa ? 'fa-text' : ''}`}>
+              {isFa ? 'کمپ بوکس محمد علی (مربی صوتی)' : 'Ali Boxing Camp (Hands-Free Voice)'}
+            </div>
             <div className="home-day-meta">
               Gloves-on voice coach, brass ring bell &amp; {boxingDoneCount}/6 drills
             </div>
@@ -102,7 +161,9 @@ export function HomePlannerPage({ state, onOpenDay, onOpenBoxing, onToggleSound,
             <Flame size={18} />
           </div>
           <div className="home-day-info">
-            <div className="home-day-title">8-Min Warm-Up &amp; 90-90 Decompression</div>
+            <div className={`home-day-title ${isFa ? 'fa-text' : ''}`}>
+              {isFa ? 'گرم کردن ۸ دقیقه‌ای + سرد کردن ۹۰-۹۰' : '8-Min Warm-Up & 90-90 Decompression'}
+            </div>
             <div className="home-day-meta mono">
               {warmupStats.doneSets}/{warmupStats.totalSets} done • Spine mobility
             </div>

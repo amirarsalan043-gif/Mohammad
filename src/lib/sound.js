@@ -1,7 +1,8 @@
-// Pro Fight Night Audio & Voice Coach Engine (iPhone / Android / Desktop Bulletproof)
-// Uses unlocked HTML5 <audio> channels + iOS audioSession='playback' so BOTH the brass
-// boxing bell and the voice coach play loud & clear on iPhone EVEN when the side Silent
-// switch is ON, and continue playing across timed rounds with zero user touches!
+// Pro Fight Night Audio & Voice Coach Engine (iPhone / iOS Safari / Android / Desktop)
+// Key iOS WebKit rules enforced:
+// 1. NEVER set el.currentTime = 0 right after changing el.src (throws InvalidStateError on iOS!)
+// 2. Unlock <audio> elements UNMUTED with a silent WAV on first user tap + audioSession='playback'
+// 3. Keep reusable <audio playsinline> elements mounted in DOM for reliable timed playback
 
 const SILENT_WAV =
   'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -19,29 +20,29 @@ function setPlaybackAudioSession() {
       navigator.audioSession.type = 'playback';
     }
   } catch {
-    // Not supported on older browsers
+    // Older browsers
   }
 }
 
+function createMountedAudio() {
+  if (typeof document === 'undefined') return null;
+  const el = document.createElement('audio');
+  el.preload = 'auto';
+  el.playsInline = true;
+  el.setAttribute('playsinline', '');
+  el.setAttribute('webkit-playsinline', '');
+  el.style.display = 'none';
+  document.body.appendChild(el);
+  return el;
+}
+
 function getSfxEl() {
-  if (typeof window === 'undefined') return null;
-  if (!sfxAudio) {
-    sfxAudio = new Audio();
-    sfxAudio.preload = 'auto';
-    sfxAudio.playsInline = true;
-    sfxAudio.setAttribute('playsinline', '');
-  }
+  if (!sfxAudio) sfxAudio = createMountedAudio();
   return sfxAudio;
 }
 
 function getVoiceEl() {
-  if (typeof window === 'undefined') return null;
-  if (!voiceAudio) {
-    voiceAudio = new Audio();
-    voiceAudio.preload = 'auto';
-    voiceAudio.playsInline = true;
-    voiceAudio.setAttribute('playsinline', '');
-  }
+  if (!voiceAudio) voiceAudio = createMountedAudio();
   return voiceAudio;
 }
 
@@ -60,31 +61,25 @@ function getAudioCtx() {
 function primeHtmlAudio(el) {
   if (!el) return;
   try {
-    // Only prime if not currently playing a real clip
     if (!el.src || el.ended || el.paused) {
-      el.muted = true;
+      el.muted = false;
+      el.volume = 1;
       el.src = SILENT_WAV;
       const p = el.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
           if (el.src === SILENT_WAV) {
             el.pause();
-            el.currentTime = 0;
           }
-          el.muted = false;
-        }).catch(() => {
-          el.muted = false;
-        });
-      } else {
-        el.muted = false;
+        }).catch(() => {});
       }
     }
   } catch {
-    el.muted = false;
+    // Ignore
   }
 }
 
-// Call synchronously inside any button click/tap to unlock iOS & Android audio channels!
+// Call synchronously inside any button tap to unlock iOS & Android audio channels!
 export function unlockAudioAndSpeech() {
   setPlaybackAudioSession();
   const sfx = getSfxEl();
@@ -115,7 +110,7 @@ function clipUrl(clipId) {
   return `./audio/coach/${clipId}.m4a`;
 }
 
-// Warm HTTP cache safely (does NOT create AudioContext before a user tap!)
+// Warm HTTP cache safely (does NOT touch AudioContext before a tap)
 export function preloadCoachClips(clipIds = []) {
   if (typeof fetch !== 'function') return;
   const all = [...new Set(['bell-1', 'bell-2', 'bell-3', 'clapper', 'chime', ...clipIds])];
@@ -124,10 +119,32 @@ export function preloadCoachClips(clipIds = []) {
   });
 }
 
+// Fallback via Web Audio API if HTML5 <audio>.play() ever fails
+async function playViaWebAudioFallback(clipId) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    if (ctx.state === 'suspended') await ctx.resume();
+    const res = await fetch(clipUrl(clipId));
+    if (!res.ok) return;
+    const arr = await res.arrayBuffer();
+    const buffer = await ctx.decodeAudioData(arr);
+    await new Promise((resolve) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(ctx.destination);
+      src.onended = resolve;
+      src.start(0);
+    });
+  } catch {
+    // Ignore fallback errors
+  }
+}
+
 function playElClip(el, clipId, volume = 1) {
   return new Promise((resolve) => {
     if (!el) {
-      resolve();
+      playViaWebAudioFallback(clipId).then(resolve);
       return;
     }
     setPlaybackAudioSession();
@@ -147,17 +164,33 @@ function playElClip(el, clipId, volume = 1) {
       el.pause();
       el.muted = false;
       el.volume = Math.min(1, Math.max(0, volume));
-      el.src = clipUrl(clipId);
-      el.currentTime = 0;
+
+      const nextUrl = new URL(clipUrl(clipId), window.location.href).href;
+      if (el.src === nextUrl && el.readyState >= 1) {
+        // Safe to rewind only when same source is already loaded
+        el.currentTime = 0;
+      } else {
+        // Assigning new src automatically starts at 0 (NEVER set currentTime before load on iOS!)
+        el.src = nextUrl;
+        el.load();
+      }
+
       el.onended = done;
-      el.onerror = done;
+      el.onerror = () => {
+        cleanup();
+        playViaWebAudioFallback(clipId).then(resolve);
+      };
 
       const p = el.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => done());
+        p.catch(() => {
+          cleanup();
+          playViaWebAudioFallback(clipId).then(resolve);
+        });
       }
     } catch {
-      done();
+      cleanup();
+      playViaWebAudioFallback(clipId).then(resolve);
     }
   });
 }
@@ -173,7 +206,6 @@ export function stopSpeaking() {
       voiceAudio.onended = null;
       voiceAudio.onerror = null;
       voiceAudio.pause();
-      voiceAudio.currentTime = 0;
     } catch {
       // Ignore
     }
@@ -212,7 +244,7 @@ export function speakCoach(enabled, clipIdOrText, opts = {}) {
   return playCoachClips(enabled, clipIdOrText, opts);
 }
 
-// Authentic Boxing Bell (plays via HTML5 media channel — works on iPhone Silent Mode!)
+// Authentic Boxing Bell (plays via HTML5 media channel — works on iPhone even in Silent Mode!)
 export function playBoxingBell(enabled, rings = 2) {
   if (!enabled) return;
   const count = rings >= 3 ? 3 : rings === 1 ? 1 : 2;

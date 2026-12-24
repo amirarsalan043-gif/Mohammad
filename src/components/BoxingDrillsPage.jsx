@@ -133,7 +133,7 @@ export function BoxingDrillDetailPage({ drill, state, onBack, onToggleDrill, onT
       />
 
       <div className="matte-deck" style={{ paddingTop: 12 }}>
-        <FormCanvas animKey={drill.anim} accent="#e11d2e" />
+        <FormCanvas animKey={drill.anim} />
 
         <section className="glass-card">
           <div className="card-head-row">

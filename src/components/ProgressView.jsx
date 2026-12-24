@@ -48,9 +48,9 @@ function TrendChart({ logs }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="trend-svg">
         <line x1={padX} y1={H - padY} x2={W - padX} y2={H - padY} stroke="rgba(255,255,255,0.08)" />
         <path d={painPath} fill="none" stroke="#ff6b78" strokeWidth="2" strokeDasharray="4 3" />
-        <path d={weightPath} fill="none" stroke="#3ee6aa" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={weightPath} fill="none" stroke="var(--main-color)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
         {pts.map((p, i) => (
-          <circle key={p.date} cx={xAt(i)} cy={yWeight(p.weight)} r="3.5" fill="#3ee6aa" />
+          <circle key={p.date} cx={xAt(i)} cy={yWeight(p.weight)} r="3.5" fill="var(--main-color)" />
         ))}
       </svg>
     </div>
@@ -200,8 +200,8 @@ export function ProgressView({
 
           <button type="button" className="neu-tile" onClick={() => onSelectSection('weight')}>
             <div className="neu-tile-top">
-              <div className="neu-circle-icon"><Scale size={18} /></div>
-              <span className="neu-tile-stat mono">{latestWeight}kg</span>
+              <div className="neu-circle-icon teal"><Scale size={18} /></div>
+              <span className="neu-tile-stat teal mono">{latestWeight}kg</span>
             </div>
             <div className="neu-tile-title">Weight &amp; Pain</div>
             <div className="neu-tile-sub mono">Goal {TRAINING_DATA.profile.goalWeightKg}kg</div>
@@ -209,8 +209,8 @@ export function ProgressView({
 
           <button type="button" className="neu-tile" onClick={() => onSelectSection('history')}>
             <div className="neu-tile-top">
-              <div className="neu-circle-icon"><Trophy size={18} /></div>
-              <span className="neu-tile-stat mono">{state.history?.length || 0}</span>
+              <div className="neu-circle-icon gold"><Trophy size={18} /></div>
+              <span className="neu-tile-stat gold mono">{state.history?.length || 0}</span>
             </div>
             <div className="neu-tile-title">History</div>
             <div className="neu-tile-sub mono">Saved sessions</div>

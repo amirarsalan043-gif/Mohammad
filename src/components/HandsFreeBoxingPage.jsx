@@ -380,7 +380,7 @@ export function HandsFreeBoxingPage({
                       cy="68"
                       r={ringR}
                       fill="none"
-                      stroke={phase === 'break' || phase === 'finished' ? '#34d399' : '#e11d2e'}
+                      stroke={phase === 'break' || phase === 'finished' ? 'var(--accent-teal)' : 'var(--main-color)'}
                       strokeWidth="7"
                       strokeLinecap="round"
                       strokeDasharray={ringCirc}
@@ -413,12 +413,12 @@ export function HandsFreeBoxingPage({
 
               {/* Live Muhammad Ali Boxer Model synced to the current spoken combo! */}
               {phase !== 'break' && phase !== 'finished' && (
-                <FormCanvas animKey={activeCombo.anim} accent="#e11d2e" />
+                <FormCanvas animKey={activeCombo.anim} />
               )}
 
               {/* Voice Coach Transcript Pill */}
               <div className="voice-transcript-bar">
-                <Mic size={14} className="accent-crimson" />
+                <Mic size={14} className="accent-gold" />
                 <span>“{lastSpoken}”</span>
               </div>
 

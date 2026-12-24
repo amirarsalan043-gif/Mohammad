@@ -22,6 +22,13 @@ const DAY_ICONS = {
   day4: Footprints   // Leg Day
 };
 
+const DAY_ACCENTS = {
+  day1: '',      // Main Burnt Copper
+  day2: 'gold',  // Warm Gold (Shoulders & Abs)
+  day3: 'teal',  // Cool Teal (Back & Biceps)
+  day4: ''       // Main Burnt Copper (Leg Day)
+};
+
 // Dark Neumorphic + Glowing Mint Home Planner (Reference Center Screen + Compact 2x2 Day Grid)
 export function HomePlannerPage({
   state,
@@ -69,7 +76,7 @@ export function HomePlannerPage({
         <div className="neu-orb-trio">
           <button
             type="button"
-            className="neu-orb sm"
+            className="neu-orb sm teal"
             onClick={() => onOpenDay('warmup')}
             title="8-Min Warm-Up & 90-90"
           >
@@ -89,7 +96,7 @@ export function HomePlannerPage({
 
           <button
             type="button"
-            className="neu-orb sm"
+            className="neu-orb sm gold"
             onClick={onOpenBoxing}
             title="Ali Boxing Camp"
           >
@@ -135,7 +142,7 @@ export function HomePlannerPage({
               onClick={() => onOpenDay(day.id)}
             >
               <div className="neu-tile-top">
-                <div className={`neu-circle-icon ${isDone ? 'glow' : ''}`}>
+                <div className={`neu-circle-icon ${DAY_ACCENTS[day.id] || ''} ${isDone ? 'glow' : ''}`}>
                   <Icon size={18} strokeWidth={2.3} />
                 </div>
 

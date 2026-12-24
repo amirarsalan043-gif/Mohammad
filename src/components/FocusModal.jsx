@@ -81,7 +81,7 @@ export function FocusModal({
           {/* Optional inline Form Demo over hero */}
           {showAnim && (
             <div className="focus-anim-drawer">
-              <FormCanvas animKey={ex.anim} accent="#e11d2e" />
+              <FormCanvas animKey={ex.anim} />
             </div>
           )}
 
@@ -107,7 +107,7 @@ export function FocusModal({
                       cy="30"
                       r={ringR}
                       fill="none"
-                      stroke="#e11d2e"
+                      stroke="var(--main-color)"
                       strokeWidth="4.5"
                       strokeLinecap="round"
                       strokeDasharray={ringCirc}

@@ -93,8 +93,8 @@ export function GuideView({
         <div className="neu-grid-2">
           <button type="button" className="neu-tile" onClick={() => onSelectSection('progression')}>
             <div className="neu-tile-top">
-              <div className="neu-circle-icon glow"><TrendingUp size={18} /></div>
-              <span className="neu-tile-stat mono">+2.5kg</span>
+              <div className="neu-circle-icon teal"><TrendingUp size={18} /></div>
+              <span className="neu-tile-stat teal mono">+2.5kg</span>
             </div>
             <div className="neu-tile-title">Progression</div>
             <div className="neu-tile-sub">Level-up &amp; deload rules</div>
@@ -112,7 +112,7 @@ export function GuideView({
 
         {/* Reference Bottom Action Tile (mint square icon + short text, just like left phone's "+" card!) */}
         <button type="button" className="neu-plus-card" onClick={() => onSelectSection('backup')}>
-          <div className="neu-plus-badge">
+          <div className="neu-plus-badge gold">
             <Database size={18} />
           </div>
           <div className="neu-row-text">

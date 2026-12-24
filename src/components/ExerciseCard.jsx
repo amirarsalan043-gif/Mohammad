@@ -108,7 +108,7 @@ export function ExerciseCard({
           {/* 60fps Muhammad Ali Biomechanical Animation */}
           {showForm && (
             <div className="ex-form-panel">
-              <FormCanvas animKey={ex.anim} accent="#e11d2e" />
+              <FormCanvas animKey={ex.anim} />
               <div className="spine-tip-box">
                 <ShieldAlert size={14} className="spine-tip-icon" />
                 <span>{ex.spineTip}</span>

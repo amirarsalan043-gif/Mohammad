@@ -36,7 +36,7 @@ export function BoxingHubPage({
       {/* 3 Circular Glowing Mint Orbs */}
       <div className="neu-orb-stage">
         <div className="neu-orb-trio">
-          <button type="button" className="neu-orb sm" onClick={onOpenDrills} title="Ali Drills">
+          <button type="button" className="neu-orb sm gold" onClick={onOpenDrills} title="Ali Drills">
             <Swords size={21} />
             <span className="neu-orb-lbl">Drills</span>
           </button>
@@ -50,7 +50,7 @@ export function BoxingHubPage({
             <Mic size={31} strokeWidth={2.3} />
           </button>
 
-          <button type="button" className="neu-orb sm" onClick={onOpenConditioning} title="Rest & HIIT">
+          <button type="button" className="neu-orb sm teal" onClick={onOpenConditioning} title="Rest & HIIT">
             <Timer size={21} />
             <span className="neu-orb-lbl">HIIT</span>
           </button>
@@ -90,7 +90,7 @@ export function BoxingHubPage({
         </button>
 
         <button type="button" className="neu-row-card" onClick={onOpenDrills}>
-          <div className="neu-circle-icon">
+          <div className="neu-circle-icon gold">
             <Swords size={18} />
           </div>
           <div className="neu-row-text">
@@ -103,7 +103,7 @@ export function BoxingHubPage({
         </button>
 
         <button type="button" className="neu-row-card" onClick={onOpenConditioning}>
-          <div className="neu-circle-icon">
+          <div className="neu-circle-icon teal">
             <Timer size={18} />
           </div>
           <div className="neu-row-text">

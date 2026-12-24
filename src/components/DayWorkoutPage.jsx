@@ -213,7 +213,7 @@ export function DayWorkoutPage({
                   {/* Optional Ali Form Preview */}
                   {animOpen && (
                     <div className="manager-preview-box">
-                      <FormCanvas animKey={resolved.anim} accent="#e11d2e" />
+                      <FormCanvas animKey={resolved.anim} />
                       <div className="spine-tip-box" style={{ marginTop: 6 }}>
                         <span>🛡️ {resolved.spineTip}</span>
                       </div>
@@ -400,7 +400,7 @@ export function DayWorkoutPage({
           <div className="fight-ali-window">
             {showAliGuide && (
               <div className="fight-anim-overlay">
-                <FormCanvas animKey={ex.anim} accent="#e11d2e" />
+                <FormCanvas animKey={ex.anim} />
                 <div className="spine-tip-box" style={{ marginTop: 6 }}>
                   <span>🛡️ {ex.spineTip}</span>
                 </div>

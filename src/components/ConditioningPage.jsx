@@ -81,7 +81,7 @@ export function ConditioningPage({ restTimer, soundOn, onBack }) {
                   cy="66"
                   r={ringR}
                   fill="none"
-                  stroke="#e11d2e"
+                  stroke="var(--main-color)"
                   strokeWidth="7"
                   strokeLinecap="round"
                   strokeDasharray={ringCirc}

@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Gauge } from 'lucide-react';
 import { ExercisePlayer } from '../lib/animator';
 
-export function FormCanvas({ animKey, accent = '#e11d2e' }) {
+function getThemeMainColor() {
+  try {
+    const val = getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim();
+    return val || '#bc511c';
+  } catch {
+    return '#bc511c';
+  }
+}
+
+export function FormCanvas({ animKey, accent }) {
   const canvasRef = useRef(null);
   const playerRef = useRef(null);
   const [playing, setPlaying] = useState(true);
@@ -12,7 +21,8 @@ export function FormCanvas({ animKey, accent = '#e11d2e' }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const player = new ExercisePlayer(canvas, animKey, accent, (text) => {
+    const resolvedAccent = accent || getThemeMainColor();
+    const player = new ExercisePlayer(canvas, animKey, resolvedAccent, (text) => {
       setPhaseText(text);
     });
     playerRef.current = player;

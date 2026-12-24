@@ -4380,3 +4380,73 @@ button, input, select {
 .input-field input:focus {
   border-color: var(--mint);
 }
+
+/* ===================================================
+   SWIPEABLE 3-ORB CAROUSEL + SLIDE TRANSITIONS
+   =================================================== */
+.neu-orb-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.neu-orb-carousel .neu-orb {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease;
+}
+
+.orb-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.orb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.orb-dot.active {
+  width: 22px;
+  background: var(--mint);
+  box-shadow: 0 0 10px var(--mint-glow);
+}
+
+.slide-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  touch-action: pan-y;
+}
+
+.slide-left {
+  animation: slideInFromRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide-right {
+  animation: slideInFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideInFromRight {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInFromLeft {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: translateX(0); }
+}

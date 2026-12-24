@@ -159,6 +159,9 @@ export default function App() {
                 navigate({ view: 'day', dayId });
               }}
               onOpenBoxing={() => navigate({ view: 'boxing-hub' })}
+              onOpenLiveCoach={(focus) => navigate({ view: 'boxing-live', focus })}
+              onOpenDrills={() => navigate({ view: 'boxing-drills' })}
+              onOpenConditioning={() => navigate({ view: 'conditioning' })}
               onOpenGuide={() => navigate({ view: 'guide', section: 'hub' })}
               onToggleSound={store.toggleSound}
               onToggleLang={store.toggleLang}
@@ -203,8 +206,11 @@ export default function App() {
           {route.view === 'boxing-hub' && (
             <BoxingHubPage
               state={state}
+              restTimer={restTimer}
               onOpenLiveCoach={(focus) => navigate({ view: 'boxing-live', focus })}
               onOpenDrills={() => navigate({ view: 'boxing-drills' })}
+              onOpenDrillDetail={(drillId) => navigate({ view: 'boxing-drill-detail', drillId })}
+              onToggleDrill={store.toggleBoxingDrill}
               onOpenConditioning={() => navigate({ view: 'conditioning' })}
               onOpenGuide={() => navigate({ view: 'guide', section: 'hub' })}
               onBack={() => navigate({ view: 'home' })}

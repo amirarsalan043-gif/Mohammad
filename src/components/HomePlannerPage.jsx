@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Settings,
   Volume2,
@@ -10,43 +11,105 @@ import {
   Footprints,
   Lock,
   Globe,
-  ChevronRight
+  ChevronRight,
+  Bell,
+  Mic,
+  Timer
 } from 'lucide-react';
 import { TRAINING_DATA } from '../data/program';
 import { calcDayStats, getResolvedDayExercises } from '../lib/workout';
+import { playBoxingBell, playCoachClips, unlockAudioAndSpeech } from '../lib/sound';
+import { OrbCarousel, useSwipeSlides } from './OrbCarousel';
 
 const DAY_ICONS = {
-  day1: Flame,       // Chest & Triceps
-  day2: Zap,         // Shoulders & Abs
-  day3: Dumbbell,    // Back & Biceps
-  day4: Footprints   // Leg Day
+  day1: Flame,
+  day2: Zap,
+  day3: Dumbbell,
+  day4: Footprints
 };
 
 const DAY_ACCENTS = {
-  day1: '',      // Main Burnt Copper
-  day2: 'gold',  // Warm Gold (Shoulders & Abs)
-  day3: 'teal',  // Cool Teal (Back & Biceps)
-  day4: ''       // Main Burnt Copper (Leg Day)
+  day1: '',
+  day2: 'gold',
+  day3: 'teal',
+  day4: ''
 };
 
-// Dark Neumorphic + Glowing Mint Home Planner (Reference Center Screen + Compact 2x2 Day Grid)
+// Swipeable 3-Orb Home Planner (Slide left/right between Warm-Up, 4-Day Split & Boxing!)
 export function HomePlannerPage({
   state,
   onOpenDay,
   onOpenBoxing,
+  onOpenLiveCoach,
+  onOpenDrills,
+  onOpenConditioning,
   onOpenGuide,
   onToggleSound,
   onToggleLang
 }) {
+  const [slideIdx, setSlideIdx] = useState(1); // 0: Warm-Up (Teal), 1: Gym Split (Main), 2: Boxing (Gold)
+  const [slideDir, setSlideDir] = useState('left');
   const isFa = state.lang === 'fa';
+
   const completedDays = TRAINING_DATA.days.filter((d) => calcDayStats(d, state).pct === 100).length;
   const warmupStats = calcDayStats(TRAINING_DATA.warmup, state);
+  const boxingDoneCount = (state.boxingCompletedDrills || []).length;
   const nextDay =
     TRAINING_DATA.days.find((d) => calcDayStats(d, state).pct < 100) || TRAINING_DATA.days[0];
 
+  const handleSlideChange = (nextIdx, dir = 'left') => {
+    setSlideDir(dir);
+    setSlideIdx(nextIdx);
+  };
+
+  const swipeHandlers = useSwipeSlides(3, slideIdx, handleSlideChange);
+
+  const orbItems = [
+    {
+      id: 'warmup',
+      label: 'Warm-Up',
+      icon: Flame,
+      accent: 'teal',
+      badge: `${warmupStats.doneSets}/${warmupStats.totalSets}`,
+      onCenterTap: () => onOpenDay('warmup')
+    },
+    {
+      id: 'gym',
+      label: 'Split',
+      icon: Dumbbell,
+      accent: '',
+      badge: `${completedDays}/4`,
+      onCenterTap: () => onOpenDay(nextDay.id)
+    },
+    {
+      id: 'boxing',
+      label: 'Boxing',
+      icon: Swords,
+      accent: 'gold',
+      badge: `${boxingDoneCount}/6`,
+      onCenterTap: onOpenBoxing
+    }
+  ];
+
+  const captions = [
+    `8-Min Warm-Up & 90-90 • ${warmupStats.doneSets}/${warmupStats.totalSets} done • Swipe left/right`,
+    isFa
+      ? `برنامه ۴ روزه • درد کمر ${state.todayPain}/10 • به چپ یا راست بکشید`
+      : `4-Day Split • Back Guard ${state.todayPain}/10 • Swipe left/right`,
+    `Ali Fight Camp • Hands-free voice coach • Swipe left/right`
+  ];
+
+  const titles = ['WARM-UP', 'SPINESAFE', 'BOXING'];
+
+  const handleTestVoice = () => {
+    unlockAudioAndSpeech();
+    playBoxingBell(true, 2);
+    playCoachClips(true, 'test', { delayMs: 1100 });
+  };
+
   return (
-    <div className="page-enter neu-page">
-      {/* Top Safe-Area Bar (matches reference top corners) */}
+    <div className="page-enter neu-page" {...swipeHandlers}>
+      {/* Top Safe-Area Bar */}
       <header className="neu-top-bar">
         <button
           type="button"
@@ -58,7 +121,7 @@ export function HomePlannerPage({
           {state.soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
         </button>
 
-        <span className="neu-top-title">SPINESAFE</span>
+        <span className="neu-top-title">{titles[slideIdx]}</span>
 
         <button
           type="button"
@@ -71,106 +134,165 @@ export function HomePlannerPage({
         </button>
       </header>
 
-      {/* Open Ali Showcase + 3 Circular Glowing Mint Orbs (from reference center phone!) */}
-      <div className="neu-orb-stage">
-        <div className="neu-orb-trio">
-          <button
-            type="button"
-            className="neu-orb sm teal"
-            onClick={() => onOpenDay('warmup')}
-            title="8-Min Warm-Up & 90-90"
-          >
-            <Flame size={21} />
-            <span className="neu-orb-lbl">Warm-Up</span>
-          </button>
+      {/* Interactive Swipeable 3-Orb Carousel */}
+      <OrbCarousel
+        items={orbItems}
+        activeIndex={slideIdx}
+        onSelect={handleSlideChange}
+        caption={captions[slideIdx]}
+      />
 
-          <button
-            type="button"
-            className="neu-orb lg"
-            onClick={() => onOpenDay(nextDay.id)}
-            title={`Open ${nextDay.title}`}
-          >
-            <Dumbbell size={32} strokeWidth={2.3} />
-            <span className="neu-orb-badge mono">{completedDays}/4</span>
-          </button>
+      {/* Swiping swaps the ENTIRE content deck smoothly! */}
+      <div key={slideIdx} className={`slide-deck slide-${slideDir}`}>
+        {/* SLIDE 0: WARM-UP & 90-90 */}
+        {slideIdx === 0 && (
+          <>
+            <div className="neu-dual-pills">
+              <button type="button" className="neu-pill-slate" onClick={() => handleSlideChange(1, 'left')}>
+                <Dumbbell size={14} />
+                <span>4-Day Split</span>
+              </button>
+              <button type="button" className="neu-pill-mint" onClick={() => onOpenDay('warmup')}>
+                <span>Start 8-Min Warm-Up</span>
+                <ChevronRight size={15} />
+              </button>
+            </div>
 
-          <button
-            type="button"
-            className="neu-orb sm gold"
-            onClick={onOpenBoxing}
-            title="Ali Boxing Camp"
-          >
-            <Swords size={21} />
-            <span className="neu-orb-lbl">Boxing</span>
-          </button>
-        </div>
+            <div className="neu-grid-2">
+              {TRAINING_DATA.warmup.exercises.map((ex, i) => {
+                const done = (state.completedSets?.[ex.id] || []).filter(Boolean).length >= (ex.sets || 1);
+                return (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    className={`neu-tile ${done ? 'done' : ''}`}
+                    onClick={() => onOpenDay('warmup')}
+                  >
+                    <div className="neu-tile-top">
+                      <div className={`neu-circle-icon teal ${done ? 'glow' : ''}`}>
+                        <Flame size={17} />
+                      </div>
+                      <div className={`neu-inset-box ${done ? 'checked' : ''}`}>
+                        {done ? <Check size={14} strokeWidth={3} /> : <span className="mono">0{i + 1}</span>}
+                      </div>
+                    </div>
+                    <div className="neu-tile-title">{ex.nameEn}</div>
+                    <div className="neu-tile-sub mono">{ex.reps}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
 
-        <p className="neu-hero-caption">
-          {isFa
-            ? `برنامه ۴ روزه • گرم‌کردن ${warmupStats.doneSets}/${warmupStats.totalSets} • درد کمر ${state.todayPain}/10`
-            : `4-Day Split • Back Guard ${state.todayPain}/10 • Tap any card to plan`}
-        </p>
-      </div>
+        {/* SLIDE 1: 4-DAY GYM SPLIT (DEFAULT) */}
+        {slideIdx === 1 && (
+          <>
+            <div className="neu-dual-pills">
+              <button type="button" className="neu-pill-slate" onClick={onToggleLang}>
+                <Globe size={14} />
+                <span>{isFa ? 'English' : 'فارسی'}</span>
+              </button>
 
-      {/* Dual Reference Pills (Slate + Glowing Mint) */}
-      <div className="neu-dual-pills">
-        <button type="button" className="neu-pill-slate" onClick={onToggleLang}>
-          <Globe size={14} />
-          <span>{isFa ? 'English' : 'فارسی'}</span>
-        </button>
+              <button type="button" className="neu-pill-mint" onClick={() => onOpenDay(nextDay.id)}>
+                <span>{nextDay.short}: {nextDay.label}</span>
+                <ChevronRight size={15} />
+              </button>
+            </div>
 
-        <button type="button" className="neu-pill-mint" onClick={() => onOpenDay(nextDay.id)}>
-          <span>{nextDay.short}: {nextDay.label}</span>
-          <ChevronRight size={15} />
-        </button>
-      </div>
+            <div className="neu-grid-2">
+              {TRAINING_DATA.days.map((day) => {
+                const Icon = DAY_ICONS[day.id] || Dumbbell;
+                const dStats = calcDayStats(day, state);
+                const keptMoves = getResolvedDayExercises(day, state).length;
+                const isLocked = Boolean(state.lockedDays?.[day.id]);
+                const isDone = dStats.pct === 100;
 
-      {/* Compact 2x2 Neumorphic Muscle Split Grid (short, icon-first cards!) */}
-      <div className="neu-grid-2">
-        {TRAINING_DATA.days.map((day) => {
-          const Icon = DAY_ICONS[day.id] || Dumbbell;
-          const dStats = calcDayStats(day, state);
-          const keptMoves = getResolvedDayExercises(day, state).length;
-          const isLocked = Boolean(state.lockedDays?.[day.id]);
-          const isDone = dStats.pct === 100;
+                return (
+                  <button
+                    key={day.id}
+                    type="button"
+                    className={`neu-tile ${isDone ? 'done' : ''}`}
+                    onClick={() => onOpenDay(day.id)}
+                  >
+                    <div className="neu-tile-top">
+                      <div className={`neu-circle-icon ${DAY_ACCENTS[day.id] || ''} ${isDone ? 'glow' : ''}`}>
+                        <Icon size={18} strokeWidth={2.3} />
+                      </div>
 
-          return (
-            <button
-              key={day.id}
-              type="button"
-              className={`neu-tile ${isDone ? 'done' : ''}`}
-              onClick={() => onOpenDay(day.id)}
-            >
-              <div className="neu-tile-top">
-                <div className={`neu-circle-icon ${DAY_ACCENTS[day.id] || ''} ${isDone ? 'glow' : ''}`}>
-                  <Icon size={18} strokeWidth={2.3} />
+                      <div className={`neu-inset-box ${isDone ? 'checked' : ''}`}>
+                        {isDone ? (
+                          <Check size={14} strokeWidth={3} />
+                        ) : isLocked ? (
+                          <Lock size={12} className="accent-mint" />
+                        ) : (
+                          <span className="mono">{day.short}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className={`neu-tile-title ${isFa ? 'fa-text' : ''}`}>
+                      {isFa ? day.titleFa : day.title}
+                    </div>
+
+                    <div className="neu-tile-sub mono">
+                      {keptMoves} moves • {dStats.doneSets}/{dStats.totalSets}
+                    </div>
+
+                    <div className="neu-mini-track">
+                      <div className="neu-mini-bar" style={{ width: `${dStats.pct}%` }} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* SLIDE 2: ALI BOXING CAMP */}
+        {slideIdx === 2 && (
+          <>
+            <div className="neu-dual-pills">
+              <button type="button" className="neu-pill-slate" onClick={handleTestVoice}>
+                <Bell size={14} />
+                <span>Test Voice</span>
+              </button>
+              <button type="button" className="neu-pill-mint" onClick={() => onOpenLiveCoach('all')}>
+                <span>Start Fight</span>
+                <ChevronRight size={15} />
+              </button>
+            </div>
+
+            <div className="neu-compact-list">
+              <button type="button" className="neu-row-card" onClick={() => onOpenLiveCoach('all')}>
+                <div className="neu-circle-icon glow"><Mic size={18} /></div>
+                <div className="neu-row-text">
+                  <strong>Hands-Free Voice Coach</strong>
+                  <span className="mono">Gloves-on • Bell &amp; combos</span>
                 </div>
+                <div className="neu-inset-box checked"><ChevronRight size={15} /></div>
+              </button>
 
-                <div className={`neu-inset-box ${isDone ? 'checked' : ''}`}>
-                  {isDone ? (
-                    <Check size={14} strokeWidth={3} />
-                  ) : isLocked ? (
-                    <Lock size={12} className="accent-mint" />
-                  ) : (
-                    <span className="mono">{day.short}</span>
-                  )}
+              <button type="button" className="neu-row-card" onClick={onOpenDrills}>
+                <div className="neu-circle-icon gold"><Swords size={18} /></div>
+                <div className="neu-row-text">
+                  <strong>Ali Drills &amp; Combos</strong>
+                  <span className="mono">{boxingDoneCount}/6 drills • 60fps guide</span>
                 </div>
-              </div>
+                <div className="neu-inset-box"><span className="mono">{boxingDoneCount}/6</span></div>
+              </button>
 
-              <div className={`neu-tile-title ${isFa ? 'fa-text' : ''}`}>
-                {isFa ? day.titleFa : day.title}
-              </div>
-
-              <div className="neu-tile-sub mono">
-                {keptMoves} moves • {dStats.doneSets}/{dStats.totalSets}
-              </div>
-
-              <div className="neu-mini-track">
-                <div className="neu-mini-bar" style={{ width: `${dStats.pct}%` }} />
-              </div>
-            </button>
-          );
-        })}
+              <button type="button" className="neu-row-card" onClick={onOpenConditioning}>
+                <div className="neu-circle-icon teal"><Timer size={18} /></div>
+                <div className="neu-row-text">
+                  <strong>Rest Ring &amp; HIIT Bike</strong>
+                  <span className="mono">30s sprint / 60s easy</span>
+                </div>
+                <div className="neu-inset-box"><ChevronRight size={15} /></div>
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

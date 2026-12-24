@@ -1,16 +1,57 @@
-import { ChevronLeft, Settings, Mic, Swords, Timer, Bell, Check, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ChevronLeft,
+  Settings,
+  Mic,
+  Swords,
+  Timer,
+  Bell,
+  Check,
+  ChevronRight,
+  Zap,
+  Target,
+  Shield,
+  Footprints,
+  Flame,
+  Play
+} from 'lucide-react';
+import { TRAINING_DATA } from '../data/program';
 import { playBoxingBell, playCoachClips, unlockAudioAndSpeech } from '../lib/sound';
+import { OrbCarousel, useSwipeSlides } from './OrbCarousel';
 
-// Dark Neumorphic + Glowing Mint Boxing Hub (Reference Center Phone Layout!)
+const DRILL_ICONS = {
+  aliJab: Zap,
+  aliOneTwo: Target,
+  aliHook: Swords,
+  aliSlipCounter: Shield,
+  aliShuffle: Footprints,
+  aliUppercut: Flame
+};
+
+// Swipeable 3-Orb Boxing Hub (Slide left/right between Ali Drills, Hands-Free Voice Coach & HIIT/Rest!)
 export function BoxingHubPage({
   state,
+  restTimer,
   onOpenLiveCoach,
   onOpenDrills,
+  onOpenDrillDetail,
+  onToggleDrill,
   onOpenConditioning,
   onOpenGuide,
   onBack
 }) {
-  const doneDrills = (state.boxingCompletedDrills || []).length;
+  const [slideIdx, setSlideIdx] = useState(1); // 0: Drills (Gold), 1: Voice Coach (Main), 2: HIIT/Rest (Teal)
+  const [slideDir, setSlideDir] = useState('left');
+  const drills = TRAINING_DATA.boxing.drills;
+  const completed = state.boxingCompletedDrills || [];
+  const doneDrills = completed.length;
+
+  const handleSlideChange = (nextIdx, dir = 'left') => {
+    setSlideDir(dir);
+    setSlideIdx(nextIdx);
+  };
+
+  const swipeHandlers = useSwipeSlides(3, slideIdx, handleSlideChange);
 
   const handleTestAudio = () => {
     unlockAudioAndSpeech();
@@ -18,102 +59,205 @@ export function BoxingHubPage({
     playCoachClips(true, 'test', { delayMs: 1100 });
   };
 
+  const orbItems = [
+    {
+      id: 'drills',
+      label: 'Drills',
+      icon: Swords,
+      accent: 'gold',
+      badge: `${doneDrills}/6`,
+      onCenterTap: onOpenDrills
+    },
+    {
+      id: 'coach',
+      label: 'Coach',
+      icon: Mic,
+      accent: '',
+      badge: 'VOICE',
+      onCenterTap: () => onOpenLiveCoach('all')
+    },
+    {
+      id: 'hiit',
+      label: 'HIIT',
+      icon: Timer,
+      accent: 'teal',
+      badge: '30/60',
+      onCenterTap: onOpenConditioning
+    }
+  ];
+
+  const titles = ['ALI DRILLS', 'BOXING', 'REST & HIIT'];
+  const captions = [
+    `${doneDrills}/6 Ali Drills • Tap any tile for 60fps model • Swipe left/right`,
+    `Gloves-on voice coach & brass bell • Swipe left/right`,
+    `Gym Rest Ring & 30s/60s HIIT Bike • Swipe left/right`
+  ];
+
   return (
-    <div className="page-enter neu-page">
-      {/* Reference Top Bar: < Back | BOXING | Gear */}
+    <div className="page-enter neu-page" {...swipeHandlers}>
+      {/* Reference Top Bar */}
       <header className="neu-top-bar">
         <button type="button" className="neu-sq-btn mint-icon" onClick={onBack} aria-label="Back to Planner">
           <ChevronLeft size={18} />
         </button>
 
-        <span className="neu-top-title">BOXING</span>
+        <span className="neu-top-title">{titles[slideIdx]}</span>
 
         <button type="button" className="neu-sq-btn mint-icon" onClick={onOpenGuide} aria-label="Guide & Settings">
           <Settings size={17} />
         </button>
       </header>
 
-      {/* 3 Circular Glowing Mint Orbs */}
-      <div className="neu-orb-stage">
-        <div className="neu-orb-trio">
-          <button type="button" className="neu-orb sm gold" onClick={onOpenDrills} title="Ali Drills">
-            <Swords size={21} />
-            <span className="neu-orb-lbl">Drills</span>
-          </button>
+      {/* Interactive Swipeable 3-Orb Carousel */}
+      <OrbCarousel
+        items={orbItems}
+        activeIndex={slideIdx}
+        onSelect={handleSlideChange}
+        caption={captions[slideIdx]}
+      />
 
-          <button
-            type="button"
-            className="neu-orb lg"
-            onClick={() => onOpenLiveCoach('all')}
-            title="Start Hands-Free Voice Coach"
-          >
-            <Mic size={31} strokeWidth={2.3} />
-          </button>
+      {/* Swiping swaps the ENTIRE Boxing page content smoothly! */}
+      <div key={slideIdx} className={`slide-deck slide-${slideDir}`}>
+        {/* SLIDE 0: ALI DRILLS 2x3 GRID */}
+        {slideIdx === 0 && (
+          <>
+            <div className="neu-dual-pills">
+              <button type="button" className="neu-pill-slate" onClick={onOpenDrills}>
+                <Swords size={14} />
+                <span>Punch Key (1–6)</span>
+              </button>
+              <button type="button" className="neu-pill-mint" onClick={() => onOpenLiveCoach('all')}>
+                <span>Train All</span>
+                <ChevronRight size={15} />
+              </button>
+            </div>
 
-          <button type="button" className="neu-orb sm teal" onClick={onOpenConditioning} title="Rest & HIIT">
-            <Timer size={21} />
-            <span className="neu-orb-lbl">HIIT</span>
-          </button>
-        </div>
+            <div className="neu-grid-2">
+              {drills.map((drill) => {
+                const Icon = DRILL_ICONS[drill.anim] || Swords;
+                const isDone = completed.includes(drill.id);
+                return (
+                  <div
+                    key={drill.id}
+                    className={`neu-tile ${isDone ? 'done' : ''}`}
+                    onClick={() => onOpenDrillDetail(drill.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && onOpenDrillDetail(drill.id)}
+                  >
+                    <div className="neu-tile-top">
+                      <div className={`neu-circle-icon gold ${isDone ? 'glow' : ''}`}>
+                        <Icon size={17} strokeWidth={2.3} />
+                      </div>
+                      <button
+                        type="button"
+                        className={`neu-inset-box ${isDone ? 'checked' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleDrill(drill.id);
+                        }}
+                        aria-label={`Mark ${drill.nameEn} complete`}
+                      >
+                        {isDone ? <Check size={14} strokeWidth={3} /> : null}
+                      </button>
+                    </div>
+                    <span className="neu-combo-tag mono">{drill.combo}</span>
+                    <div className="neu-tile-title">{drill.nameEn}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
 
-        <p className="neu-hero-caption">
-          Gloves-on voice coach, brass ring bell &amp; Ali drills
-        </p>
-      </div>
+        {/* SLIDE 1: HANDS-FREE VOICE COACH (DEFAULT) */}
+        {slideIdx === 1 && (
+          <>
+            <div className="neu-dual-pills">
+              <button type="button" className="neu-pill-slate" onClick={handleTestAudio}>
+                <Bell size={14} />
+                <span>Test Bell &amp; Voice</span>
+              </button>
 
-      {/* Dual Reference Pills: Test Voice (Slate) + Start Fight (Glowing Mint) */}
-      <div className="neu-dual-pills">
-        <button type="button" className="neu-pill-slate" onClick={handleTestAudio}>
-          <Bell size={14} />
-          <span>Test Bell &amp; Voice</span>
-        </button>
+              <button type="button" className="neu-pill-mint" onClick={() => onOpenLiveCoach('all')}>
+                <span>Start Fight</span>
+                <ChevronRight size={15} />
+              </button>
+            </div>
 
-        <button type="button" className="neu-pill-mint" onClick={() => onOpenLiveCoach('all')}>
-          <span>Start Fight</span>
-          <ChevronRight size={15} />
-        </button>
-      </div>
+            <div className="neu-grid-2">
+              <button type="button" className="neu-tile" onClick={() => onOpenLiveCoach('all')}>
+                <div className="neu-tile-top">
+                  <div className="neu-circle-icon glow"><Mic size={18} /></div>
+                  <span className="neu-tile-stat mono">ALL</span>
+                </div>
+                <div className="neu-tile-title">Full Ali Mix</div>
+                <div className="neu-tile-sub">Jabs, hooks, uppercuts</div>
+              </button>
 
-      {/* 3 Compact Icon-Orb Neumorphic Rows (exact middle-screen reference!) */}
-      <div className="neu-compact-list">
-        <button type="button" className="neu-row-card" onClick={() => onOpenLiveCoach('all')}>
-          <div className="neu-circle-icon glow">
-            <Mic size={18} />
-          </div>
-          <div className="neu-row-text">
-            <strong>Hands-Free Voice Coach</strong>
-            <span className="mono">Zero-touch • Bell &amp; combos</span>
-          </div>
-          <div className="neu-inset-box checked">
-            <ChevronRight size={15} />
-          </div>
-        </button>
+              <button type="button" className="neu-tile" onClick={() => onOpenLiveCoach('jab')}>
+                <div className="neu-tile-top">
+                  <div className="neu-circle-icon gold"><Zap size={18} /></div>
+                  <span className="neu-tile-stat gold mono">1–2</span>
+                </div>
+                <div className="neu-tile-title">Jabs &amp; Speed</div>
+                <div className="neu-tile-sub">Fast hands &amp; range</div>
+              </button>
 
-        <button type="button" className="neu-row-card" onClick={onOpenDrills}>
-          <div className="neu-circle-icon gold">
-            <Swords size={18} />
-          </div>
-          <div className="neu-row-text">
-            <strong>Ali Drills &amp; Combos</strong>
-            <span className="mono">{doneDrills}/6 completed • 60fps guide</span>
-          </div>
-          <div className={`neu-inset-box ${doneDrills === 6 ? 'checked' : ''}`}>
-            {doneDrills === 6 ? <Check size={15} strokeWidth={3} /> : <span className="mono">{doneDrills}/6</span>}
-          </div>
-        </button>
+              <button type="button" className="neu-tile" onClick={() => onOpenLiveCoach('uppercut')}>
+                <div className="neu-tile-top">
+                  <div className="neu-circle-icon"><Flame size={18} /></div>
+                  <span className="neu-tile-stat mono">5–6</span>
+                </div>
+                <div className="neu-tile-title">Uppercut Power</div>
+                <div className="neu-tile-sub">Heavy bag rips</div>
+              </button>
 
-        <button type="button" className="neu-row-card" onClick={onOpenConditioning}>
-          <div className="neu-circle-icon teal">
-            <Timer size={18} />
-          </div>
-          <div className="neu-row-text">
-            <strong>Rest Ring &amp; HIIT Bike</strong>
-            <span className="mono">30s sprint / 60s easy</span>
-          </div>
-          <div className="neu-inset-box">
-            <ChevronRight size={15} />
-          </div>
-        </button>
+              <button type="button" className="neu-tile" onClick={() => onOpenLiveCoach('defense')}>
+                <div className="neu-tile-top">
+                  <div className="neu-circle-icon teal"><Footprints size={18} /></div>
+                  <span className="neu-tile-stat teal mono">SLIP</span>
+                </div>
+                <div className="neu-tile-title">Ali Shuffle</div>
+                <div className="neu-tile-sub">Footwork &amp; counters</div>
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* SLIDE 2: REST RING & HIIT BIKE */}
+        {slideIdx === 2 && (
+          <>
+            <div className="neu-dual-pills">
+              <button type="button" className="neu-pill-slate" onClick={() => restTimer?.start(60)}>
+                <Play size={14} />
+                <span>Quick 60s Rest</span>
+              </button>
+              <button type="button" className="neu-pill-mint" onClick={onOpenConditioning}>
+                <span>Open HIIT Bike</span>
+                <ChevronRight size={15} />
+              </button>
+            </div>
+
+            <div className="neu-grid-2">
+              {[30, 45, 60, 90].map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  className="neu-tile"
+                  onClick={() => restTimer?.start(sec)}
+                >
+                  <div className="neu-tile-top">
+                    <div className="neu-circle-icon teal"><Timer size={18} /></div>
+                    <span className="neu-tile-stat teal mono">{sec}s</span>
+                  </div>
+                  <div className="neu-tile-title">{sec}s Rest</div>
+                  <div className="neu-tile-sub">Tap to start chime</div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

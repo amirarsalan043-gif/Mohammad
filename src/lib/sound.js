@@ -1,16 +1,53 @@
-// Pro Fight Night Audio & Real Voice Coach Engine
-// Plays real pre-recorded coach clips (.m4a) through Web Audio API (same engine as the brass bell)
-// -> 100% reliable on macOS Chrome, Safari, iOS & Android with zero browser SpeechSynthesis bugs!
+// Pro Fight Night Audio & Voice Coach Engine (iPhone / Android / Desktop Bulletproof)
+// Uses unlocked HTML5 <audio> channels + iOS audioSession='playback' so BOTH the brass
+// boxing bell and the voice coach play loud & clear on iPhone EVEN when the side Silent
+// switch is ON, and continue playing across timed rounds with zero user touches!
+
+const SILENT_WAV =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 let audioCtx = null;
-let voiceChain = null; // Speech clarity chain: highpass -> presence boost -> compressor
-const bufferCache = new Map(); // clipId -> Promise<AudioBuffer | null>
-let activeSource = null;
+let sfxAudio = null;
+let voiceAudio = null;
+let unlocked = false;
 let sequenceToken = 0;
+let pendingTimer = null;
+
+function setPlaybackAudioSession() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.audioSession) {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch {
+    // Not supported on older browsers
+  }
+}
+
+function getSfxEl() {
+  if (typeof window === 'undefined') return null;
+  if (!sfxAudio) {
+    sfxAudio = new Audio();
+    sfxAudio.preload = 'auto';
+    sfxAudio.playsInline = true;
+    sfxAudio.setAttribute('playsinline', '');
+  }
+  return sfxAudio;
+}
+
+function getVoiceEl() {
+  if (typeof window === 'undefined') return null;
+  if (!voiceAudio) {
+    voiceAudio = new Audio();
+    voiceAudio.preload = 'auto';
+    voiceAudio.playsInline = true;
+    voiceAudio.setAttribute('playsinline', '');
+  }
+  return voiceAudio;
+}
 
 function getAudioCtx() {
   try {
-    if (!audioCtx) {
+    if (!audioCtx && typeof window !== 'undefined') {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
     }
@@ -20,107 +57,128 @@ function getAudioCtx() {
   }
 }
 
-// Voice clarity processing: cut low rumble, lift consonants (2.5–4 kHz),
-// then compress so quiet words are as loud as strong ones — without clipping.
-function getVoiceChain(ctx) {
-  if (voiceChain) return voiceChain;
+function primeHtmlAudio(el) {
+  if (!el) return;
   try {
-    const highpass = ctx.createBiquadFilter();
-    highpass.type = 'highpass';
-    highpass.frequency.value = 140;
-
-    const presence = ctx.createBiquadFilter();
-    presence.type = 'peaking';
-    presence.frequency.value = 3200;
-    presence.Q.value = 0.9;
-    presence.gain.value = 5;
-
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -24;
-    compressor.knee.value = 12;
-    compressor.ratio.value = 4;
-    compressor.attack.value = 0.004;
-    compressor.release.value = 0.18;
-
-    const makeup = ctx.createGain();
-    makeup.gain.value = 1.6;
-
-    highpass.connect(presence);
-    presence.connect(compressor);
-    compressor.connect(makeup);
-    makeup.connect(ctx.destination);
-    voiceChain = highpass;
+    // Only prime if not currently playing a real clip
+    if (!el.src || el.ended || el.paused) {
+      el.muted = true;
+      el.src = SILENT_WAV;
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          el.pause();
+          el.muted = false;
+          el.currentTime = 0;
+        }).catch(() => {
+          el.muted = false;
+        });
+      } else {
+        el.muted = false;
+      }
+    }
   } catch {
-    voiceChain = ctx.destination;
-  }
-  return voiceChain;
-}
-
-function withAudio(fn) {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  if (ctx.state === 'suspended') {
-    ctx.resume().then(() => fn(ctx)).catch(() => {});
-  } else {
-    fn(ctx);
+    el.muted = false;
   }
 }
 
-// Unlock Web Audio synchronously inside a button click (critical for iOS/Safari)
+// Call synchronously inside any button click/tap to unlock iOS & Android audio channels!
 export function unlockAudioAndSpeech() {
+  setPlaybackAudioSession();
+  const sfx = getSfxEl();
+  const voice = getVoiceEl();
+  if (!unlocked) {
+    unlocked = true;
+    primeHtmlAudio(sfx);
+    primeHtmlAudio(voice);
+  }
   const ctx = getAudioCtx();
-  if (!ctx) return;
-  if (ctx.state === 'suspended') {
+  if (ctx && ctx.state === 'suspended') {
     ctx.resume().catch(() => {});
   }
-  try {
-    const buf = ctx.createBuffer(1, 1, 22050);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    src.start(0);
-  } catch {
-    // Ignore
-  }
 }
 
-function loadClipBuffer(clipId) {
-  if (bufferCache.has(clipId)) return bufferCache.get(clipId);
-  const ctx = getAudioCtx();
-  if (!ctx) return Promise.resolve(null);
-
-  const promise = fetch(`./audio/coach/${clipId}.m4a`)
-    .then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.arrayBuffer();
-    })
-    .then((arr) => ctx.decodeAudioData(arr))
-    .catch(() => null);
-
-  bufferCache.set(clipId, promise);
-  return promise;
+// Auto-unlock on the user's very first touch/click anywhere in the app
+if (typeof window !== 'undefined') {
+  const firstGestureUnlock = () => {
+    unlockAudioAndSpeech();
+    window.removeEventListener('touchstart', firstGestureUnlock);
+    window.removeEventListener('pointerdown', firstGestureUnlock);
+  };
+  window.addEventListener('touchstart', firstGestureUnlock, { passive: true });
+  window.addEventListener('pointerdown', firstGestureUnlock, { passive: true });
 }
 
+function clipUrl(clipId) {
+  return `./audio/coach/${clipId}.m4a`;
+}
+
+// Warm HTTP cache safely (does NOT create AudioContext before a user tap!)
 export function preloadCoachClips(clipIds = []) {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  clipIds.forEach((id) => loadClipBuffer(id));
+  if (typeof fetch !== 'function') return;
+  const all = [...new Set(['bell-1', 'bell-2', 'bell-3', 'clapper', 'chime', ...clipIds])];
+  all.forEach((id) => {
+    fetch(clipUrl(id), { cache: 'force-cache' }).catch(() => {});
+  });
+}
+
+function playElClip(el, clipId, volume = 1) {
+  return new Promise((resolve) => {
+    if (!el) {
+      resolve();
+      return;
+    }
+    setPlaybackAudioSession();
+
+    const cleanup = () => {
+      el.onended = null;
+      el.onerror = null;
+    };
+
+    const done = () => {
+      cleanup();
+      resolve();
+    };
+
+    try {
+      cleanup();
+      el.pause();
+      el.muted = false;
+      el.volume = Math.min(1, Math.max(0, volume));
+      el.src = clipUrl(clipId);
+      el.currentTime = 0;
+      el.onended = done;
+      el.onerror = done;
+
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => done());
+      }
+    } catch {
+      done();
+    }
+  });
 }
 
 export function stopSpeaking() {
   sequenceToken += 1;
-  if (activeSource) {
+  if (pendingTimer) {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
+  if (voiceAudio) {
     try {
-      activeSource.onended = null;
-      activeSource.stop();
+      voiceAudio.onended = null;
+      voiceAudio.onerror = null;
+      voiceAudio.pause();
+      voiceAudio.currentTime = 0;
     } catch {
-      // Already stopped
+      // Ignore
     }
-    activeSource = null;
   }
 }
 
-// Play one or more voice coach clips in sequence through Web Audio API
+// Play one or more voice coach clips cleanly in sequence on the unlocked HTML5 voice channel
 export function playCoachClips(enabled, clipIds, { delayMs = 0 } = {}) {
   if (!enabled) return false;
   const list = Array.isArray(clipIds) ? clipIds.filter(Boolean) : [clipIds].filter(Boolean);
@@ -128,43 +186,18 @@ export function playCoachClips(enabled, clipIds, { delayMs = 0 } = {}) {
 
   stopSpeaking();
   const myToken = ++sequenceToken;
+  const el = getVoiceEl();
 
   const run = async () => {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      try {
-        await ctx.resume();
-      } catch {
-        return;
-      }
-    }
-
     for (const clipId of list) {
       if (myToken !== sequenceToken) return;
-      const buffer = await loadClipBuffer(clipId);
-      if (!buffer || myToken !== sequenceToken) continue;
-
-      await new Promise((resolve) => {
-        try {
-          const src = ctx.createBufferSource();
-          src.buffer = buffer;
-          src.connect(getVoiceChain(ctx));
-          activeSource = src;
-          src.onended = () => {
-            if (activeSource === src) activeSource = null;
-            resolve();
-          };
-          src.start(0);
-        } catch {
-          resolve();
-        }
-      });
+      await playElClip(el, clipId, 1);
     }
   };
 
   if (delayMs > 0) {
-    setTimeout(() => {
+    pendingTimer = setTimeout(() => {
+      pendingTimer = null;
       if (myToken === sequenceToken) run();
     }, delayMs);
   } else {
@@ -173,105 +206,65 @@ export function playCoachClips(enabled, clipIds, { delayMs = 0 } = {}) {
   return true;
 }
 
-// Backwards-compatible helper mapped to real clips
 export function speakCoach(enabled, clipIdOrText, opts = {}) {
   return playCoachClips(enabled, clipIdOrText, opts);
 }
 
-export function beep(enabled, freq = 880, dur = 0.14, type = 'sine', vol = 0.35) {
-  if (!enabled) return;
-  withAudio((ctx) => {
-    const t0 = ctx.currentTime + 0.01;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
-    gain.gain.setValueAtTime(vol, t0);
-    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
-  });
-}
-
-// Single metallic strike of a real ringside brass boxing bell
-function scheduleRingBell(ctx, startDelay = 0, ringDur = 1.5) {
-  const t0 = ctx.currentTime + 0.02 + startDelay;
-
-  const partials = [
-    { freq: 832, gain: 0.45, decay: ringDur },
-    { freq: 1688, gain: 0.28, decay: ringDur * 0.78 },
-    { freq: 2496, gain: 0.20, decay: ringDur * 0.54 },
-    { freq: 3420, gain: 0.12, decay: ringDur * 0.34 },
-    { freq: 4580, gain: 0.07, decay: ringDur * 0.18 }
-  ];
-
-  partials.forEach(({ freq, gain, decay }) => {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(gain, t0 + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0008, t0 + decay);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + decay + 0.05);
-  });
-
-  // Metallic hammer strike click transient
-  const clickOsc = ctx.createOscillator();
-  const clickGain = ctx.createGain();
-  clickOsc.type = 'triangle';
-  clickOsc.frequency.setValueAtTime(2100, t0);
-  clickOsc.frequency.exponentialRampToValueAtTime(440, t0 + 0.035);
-  clickGain.gain.setValueAtTime(0.4, t0);
-  clickGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
-  clickOsc.connect(clickGain);
-  clickGain.connect(ctx.destination);
-  clickOsc.start(t0);
-  clickOsc.stop(t0 + 0.05);
-}
-
-// Authentic Boxing Bell: 2 rings for round start/end, 3 rings for final bell
+// Authentic Boxing Bell (plays via HTML5 media channel — works on iPhone Silent Mode!)
 export function playBoxingBell(enabled, rings = 2) {
   if (!enabled) return;
-  withAudio((ctx) => {
-    for (let i = 0; i < rings; i++) {
-      scheduleRingBell(ctx, i * 0.28, i === rings - 1 ? 1.55 : 0.85);
-    }
-  });
+  const count = rings >= 3 ? 3 : rings === 1 ? 1 : 2;
+  playElClip(getSfxEl(), `bell-${count}`, 1);
   try {
     if (navigator.vibrate) {
-      navigator.vibrate(rings >= 3 ? [220, 80, 220, 80, 320] : [240, 90, 240]);
+      navigator.vibrate(count >= 3 ? [220, 80, 220, 80, 320] : [240, 90, 240]);
     }
   } catch {}
 }
 
-// Authentic 10-second boxing wooden clapper (CLACK-CLACK-CLACK!)
+// Authentic 10-second wooden clapper (CLACK-CLACK-CLACK!)
 export function playTenSecondClapper(enabled) {
   if (!enabled) return;
-  withAudio((ctx) => {
-    [0, 0.14, 0.28].forEach((delay) => {
-      const t0 = ctx.currentTime + 0.02 + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(1180, t0);
-      osc.frequency.exponentialRampToValueAtTime(260, t0 + 0.045);
-      gain.gain.setValueAtTime(0.36, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.055);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.06);
-    });
-  });
+  playElClip(getSfxEl(), 'clapper', 1);
   try {
     if (navigator.vibrate) navigator.vibrate([90, 60, 90, 60, 90]);
   } catch {}
+}
+
+// Rest finished chime
+export function playRestFinished(enabled) {
+  if (!enabled) return;
+  playElClip(getSfxEl(), 'chime', 1);
+  try {
+    if (navigator.vibrate) navigator.vibrate([160, 80, 160]);
+  } catch {}
+}
+
+// Quick tactile Web Audio beep (used for subtle 3-2-1 prep ticks & set checkmarks)
+export function beep(enabled, freq = 880, dur = 0.12, type = 'sine', vol = 0.3) {
+  if (!enabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const fire = () => {
+    try {
+      const t0 = ctx.currentTime + 0.01;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch {}
+  };
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(fire).catch(() => {});
+  } else {
+    fire();
+  }
 }
 
 export function playSetDone(enabled) {
@@ -281,53 +274,11 @@ export function playSetDone(enabled) {
   } catch {}
 }
 
-export function playRestFinished(enabled) {
-  withAudio((ctx) => {
-    [
-      { f: 660, d: 0.14, t: 0 },
-      { f: 880, d: 0.16, t: 0.15 },
-      { f: 1174, d: 0.28, t: 0.32 }
-    ].forEach(({ f, d, t }) => {
-      const t0 = ctx.currentTime + 0.02 + t;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(f, t0);
-      gain.gain.setValueAtTime(0.36, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + d + 0.02);
-    });
-  });
-  try {
-    if (navigator.vibrate) navigator.vibrate([160, 80, 160]);
-  } catch {}
-}
-
 export function playHiitCue(enabled, isSprint) {
   if (!enabled) return;
   if (isSprint) {
-    withAudio((ctx) => {
-      [
-        { f: 980, d: 0.16, t: 0 },
-        { f: 1320, d: 0.24, t: 0.17 }
-      ].forEach(({ f, d, t }) => {
-        const t0 = ctx.currentTime + 0.02 + t;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(f, t0);
-        gain.gain.setValueAtTime(0.3, t0);
-        gain.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t0);
-        osc.stop(t0 + d + 0.02);
-      });
-    });
+    playElClip(getSfxEl(), 'bell-1', 0.9);
   } else {
-    beep(enabled, 520, 0.22, 'sine', 0.3);
+    playElClip(getSfxEl(), 'chime', 0.9);
   }
 }

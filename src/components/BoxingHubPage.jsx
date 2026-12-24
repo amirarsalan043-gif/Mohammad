@@ -28,7 +28,9 @@ const DRILL_ICONS = {
   aliUppercut: Flame
 };
 
-// Swipeable 3-Orb Boxing Hub (Slide left/right between Ali Drills, Hands-Free Voice Coach & HIIT/Rest!)
+const BOXING_THEMES = ['gold', 'copper', 'red']; // #bfaf1a | #bc511c | #b33131
+
+// Swipeable 3-Orb Boxing Hub: each orb has its own color and the entire slide content follows it!
 export function BoxingHubPage({
   state,
   restTimer,
@@ -40,7 +42,7 @@ export function BoxingHubPage({
   onOpenGuide,
   onBack
 }) {
-  const [slideIdx, setSlideIdx] = useState(1); // 0: Drills (Gold), 1: Voice Coach (Main), 2: HIIT/Rest (Teal)
+  const [slideIdx, setSlideIdx] = useState(1); // 0: Drills (#bfaf1a), 1: Voice Coach (#bc511c), 2: HIIT (#b33131)
   const [slideDir, setSlideDir] = useState('left');
   const drills = TRAINING_DATA.boxing.drills;
   const completed = state.boxingCompletedDrills || [];
@@ -72,7 +74,7 @@ export function BoxingHubPage({
       id: 'coach',
       label: 'Coach',
       icon: Mic,
-      accent: '',
+      accent: 'copper',
       badge: 'VOICE',
       onCenterTap: () => onOpenLiveCoach('all')
     },
@@ -80,7 +82,7 @@ export function BoxingHubPage({
       id: 'hiit',
       label: 'HIIT',
       icon: Timer,
-      accent: 'teal',
+      accent: 'red',
       badge: '30/60',
       onCenterTap: onOpenConditioning
     }
@@ -94,7 +96,7 @@ export function BoxingHubPage({
   ];
 
   return (
-    <div className="page-enter neu-page" {...swipeHandlers}>
+    <div className={`page-enter neu-page theme-slide-${BOXING_THEMES[slideIdx]}`} {...swipeHandlers}>
       {/* Reference Top Bar */}
       <header className="neu-top-bar">
         <button type="button" className="neu-sq-btn mint-icon" onClick={onBack} aria-label="Back to Planner">
@@ -116,9 +118,9 @@ export function BoxingHubPage({
         caption={captions[slideIdx]}
       />
 
-      {/* Swiping swaps the ENTIRE Boxing page content smoothly! */}
+      {/* Active Slide Content — ALL icons, buttons, tags & badges follow this slide's color! */}
       <div key={slideIdx} className={`slide-deck slide-${slideDir}`}>
-        {/* SLIDE 0: ALI DRILLS 2x3 GRID */}
+        {/* SLIDE 0: ALI DRILLS (#bfaf1a) */}
         {slideIdx === 0 && (
           <>
             <div className="neu-dual-pills">
@@ -146,7 +148,7 @@ export function BoxingHubPage({
                     onKeyDown={(e) => e.key === 'Enter' && onOpenDrillDetail(drill.id)}
                   >
                     <div className="neu-tile-top">
-                      <div className={`neu-circle-icon gold ${isDone ? 'glow' : ''}`}>
+                      <div className={`neu-circle-icon ${isDone ? 'glow' : ''}`}>
                         <Icon size={17} strokeWidth={2.3} />
                       </div>
                       <button
@@ -170,7 +172,7 @@ export function BoxingHubPage({
           </>
         )}
 
-        {/* SLIDE 1: HANDS-FREE VOICE COACH (DEFAULT) */}
+        {/* SLIDE 1: HANDS-FREE VOICE COACH (#bc511c) */}
         {slideIdx === 1 && (
           <>
             <div className="neu-dual-pills">
@@ -197,8 +199,8 @@ export function BoxingHubPage({
 
               <button type="button" className="neu-tile" onClick={() => onOpenLiveCoach('jab')}>
                 <div className="neu-tile-top">
-                  <div className="neu-circle-icon gold"><Zap size={18} /></div>
-                  <span className="neu-tile-stat gold mono">1–2</span>
+                  <div className="neu-circle-icon"><Zap size={18} /></div>
+                  <span className="neu-tile-stat mono">1–2</span>
                 </div>
                 <div className="neu-tile-title">Jabs &amp; Speed</div>
                 <div className="neu-tile-sub">Fast hands &amp; range</div>
@@ -215,8 +217,8 @@ export function BoxingHubPage({
 
               <button type="button" className="neu-tile" onClick={() => onOpenLiveCoach('defense')}>
                 <div className="neu-tile-top">
-                  <div className="neu-circle-icon teal"><Footprints size={18} /></div>
-                  <span className="neu-tile-stat teal mono">SLIP</span>
+                  <div className="neu-circle-icon"><Footprints size={18} /></div>
+                  <span className="neu-tile-stat mono">SLIP</span>
                 </div>
                 <div className="neu-tile-title">Ali Shuffle</div>
                 <div className="neu-tile-sub">Footwork &amp; counters</div>
@@ -225,7 +227,7 @@ export function BoxingHubPage({
           </>
         )}
 
-        {/* SLIDE 2: REST RING & HIIT BIKE */}
+        {/* SLIDE 2: REST RING & HIIT BIKE (#b33131) */}
         {slideIdx === 2 && (
           <>
             <div className="neu-dual-pills">
@@ -248,8 +250,8 @@ export function BoxingHubPage({
                   onClick={() => restTimer?.start(sec)}
                 >
                   <div className="neu-tile-top">
-                    <div className="neu-circle-icon teal"><Timer size={18} /></div>
-                    <span className="neu-tile-stat teal mono">{sec}s</span>
+                    <div className="neu-circle-icon"><Timer size={18} /></div>
+                    <span className="neu-tile-stat mono">{sec}s</span>
                   </div>
                   <div className="neu-tile-title">{sec}s Rest</div>
                   <div className="neu-tile-sub">Tap to start chime</div>

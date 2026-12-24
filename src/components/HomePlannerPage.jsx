@@ -28,14 +28,9 @@ const DAY_ICONS = {
   day4: Footprints
 };
 
-const DAY_ACCENTS = {
-  day1: '',
-  day2: 'gold',
-  day3: 'teal',
-  day4: ''
-};
+const SLIDE_THEMES = ['red', 'copper', 'gold']; // #b33131 | #bc511c | #bfaf1a
 
-// Swipeable 3-Orb Home Planner (Slide left/right between Warm-Up, 4-Day Split & Boxing!)
+// Swipeable 3-Orb Home Planner: each orb has its own color and the entire slide content follows it!
 export function HomePlannerPage({
   state,
   onOpenDay,
@@ -47,7 +42,7 @@ export function HomePlannerPage({
   onToggleSound,
   onToggleLang
 }) {
-  const [slideIdx, setSlideIdx] = useState(1); // 0: Warm-Up (Teal), 1: Gym Split (Main), 2: Boxing (Gold)
+  const [slideIdx, setSlideIdx] = useState(1); // 0: Warm-Up (#b33131), 1: Gym Split (#bc511c), 2: Boxing (#bfaf1a)
   const [slideDir, setSlideDir] = useState('left');
   const isFa = state.lang === 'fa';
 
@@ -69,7 +64,7 @@ export function HomePlannerPage({
       id: 'warmup',
       label: 'Warm-Up',
       icon: Flame,
-      accent: 'teal',
+      accent: 'red',
       badge: `${warmupStats.doneSets}/${warmupStats.totalSets}`,
       onCenterTap: () => onOpenDay('warmup')
     },
@@ -77,7 +72,7 @@ export function HomePlannerPage({
       id: 'gym',
       label: 'Split',
       icon: Dumbbell,
-      accent: '',
+      accent: 'copper',
       badge: `${completedDays}/4`,
       onCenterTap: () => onOpenDay(nextDay.id)
     },
@@ -108,7 +103,7 @@ export function HomePlannerPage({
   };
 
   return (
-    <div className="page-enter neu-page" {...swipeHandlers}>
+    <div className={`page-enter neu-page theme-slide-${SLIDE_THEMES[slideIdx]}`} {...swipeHandlers}>
       {/* Top Safe-Area Bar */}
       <header className="neu-top-bar">
         <button
@@ -142,9 +137,9 @@ export function HomePlannerPage({
         caption={captions[slideIdx]}
       />
 
-      {/* Swiping swaps the ENTIRE content deck smoothly! */}
+      {/* Active Slide Content — ALL icons, buttons, bars & badges follow this slide's color! */}
       <div key={slideIdx} className={`slide-deck slide-${slideDir}`}>
-        {/* SLIDE 0: WARM-UP & 90-90 */}
+        {/* SLIDE 0: WARM-UP (#b33131) */}
         {slideIdx === 0 && (
           <>
             <div className="neu-dual-pills">
@@ -153,7 +148,7 @@ export function HomePlannerPage({
                 <span>4-Day Split</span>
               </button>
               <button type="button" className="neu-pill-mint" onClick={() => onOpenDay('warmup')}>
-                <span>Start 8-Min Warm-Up</span>
+                <span>Start Warm-Up</span>
                 <ChevronRight size={15} />
               </button>
             </div>
@@ -169,7 +164,7 @@ export function HomePlannerPage({
                     onClick={() => onOpenDay('warmup')}
                   >
                     <div className="neu-tile-top">
-                      <div className={`neu-circle-icon teal ${done ? 'glow' : ''}`}>
+                      <div className={`neu-circle-icon ${done ? 'glow' : ''}`}>
                         <Flame size={17} />
                       </div>
                       <div className={`neu-inset-box ${done ? 'checked' : ''}`}>
@@ -185,7 +180,7 @@ export function HomePlannerPage({
           </>
         )}
 
-        {/* SLIDE 1: 4-DAY GYM SPLIT (DEFAULT) */}
+        {/* SLIDE 1: 4-DAY GYM SPLIT (#bc511c) */}
         {slideIdx === 1 && (
           <>
             <div className="neu-dual-pills">
@@ -216,7 +211,7 @@ export function HomePlannerPage({
                     onClick={() => onOpenDay(day.id)}
                   >
                     <div className="neu-tile-top">
-                      <div className={`neu-circle-icon ${DAY_ACCENTS[day.id] || ''} ${isDone ? 'glow' : ''}`}>
+                      <div className={`neu-circle-icon ${isDone ? 'glow' : ''}`}>
                         <Icon size={18} strokeWidth={2.3} />
                       </div>
 
@@ -249,7 +244,7 @@ export function HomePlannerPage({
           </>
         )}
 
-        {/* SLIDE 2: ALI BOXING CAMP */}
+        {/* SLIDE 2: ALI BOXING CAMP (#bfaf1a) */}
         {slideIdx === 2 && (
           <>
             <div className="neu-dual-pills">
@@ -274,7 +269,7 @@ export function HomePlannerPage({
               </button>
 
               <button type="button" className="neu-row-card" onClick={onOpenDrills}>
-                <div className="neu-circle-icon gold"><Swords size={18} /></div>
+                <div className="neu-circle-icon"><Swords size={18} /></div>
                 <div className="neu-row-text">
                   <strong>Ali Drills &amp; Combos</strong>
                   <span className="mono">{boxingDoneCount}/6 drills • 60fps guide</span>
@@ -283,7 +278,7 @@ export function HomePlannerPage({
               </button>
 
               <button type="button" className="neu-row-card" onClick={onOpenConditioning}>
-                <div className="neu-circle-icon teal"><Timer size={18} /></div>
+                <div className="neu-circle-icon"><Timer size={18} /></div>
                 <div className="neu-row-text">
                   <strong>Rest Ring &amp; HIIT Bike</strong>
                   <span className="mono">30s sprint / 60s easy</span>

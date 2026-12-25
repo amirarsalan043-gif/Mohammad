@@ -156,7 +156,7 @@ export function FriendsHubPage({
             className="friend-add-input"
             autoCapitalize="none"
             autoCorrect="off"
-            placeholder="e.g. GYM-482910 or @bro"
+            placeholder="Enter User ID or @username"
             value={targetInput}
             onChange={(e) => setTargetInput(e.target.value)}
           />

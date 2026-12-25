@@ -208,7 +208,7 @@ function normalizeCredentials(body) {
   }
   if (pin.length < 4 || pin.length > 64) {
     return {
-      error: 'PIN / password must be at least 4 characters'
+      error: 'PIN must be at least 4 characters'
     };
   }
   return { username, displayName: rawName, pin };
@@ -398,7 +398,7 @@ async function handleApi(request, env, url) {
 
     const computed = await hashPin(creds.pin, userRow.pin_salt);
     if (!timingSafeEqualHex(computed, userRow.pin_hash)) {
-      return jsonResponse({ ok: false, error: 'Incorrect PIN / password' }, 401);
+      return jsonResponse({ ok: false, error: 'Incorrect PIN' }, 401);
     }
 
     const userCode = await ensureUserHasCode(env.DB, userRow.id, userRow.user_code);

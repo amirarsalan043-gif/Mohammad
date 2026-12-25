@@ -362,12 +362,12 @@ export function GuideView({
 
               <form className="cloud-auth-form" onSubmit={handleAuthSubmit}>
                 <label className="input-field">
-                  <span>Username (2–24 letters or numbers)</span>
+                  <span>Username</span>
                   <input
                     type="text"
                     autoCapitalize="none"
                     autoCorrect="off"
-                    placeholder="e.g. amir or bro"
+                    placeholder="Enter username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     required
@@ -375,10 +375,10 @@ export function GuideView({
                 </label>
 
                 <label className="input-field">
-                  <span>PIN or Password (4+ digits/chars)</span>
+                  <span>PIN</span>
                   <input
                     type="password"
-                    placeholder="e.g. 1234"
+                    placeholder="Enter PIN"
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
                     required

@@ -285,6 +285,15 @@ export default function App() {
               onSelectSection={(section) => navigate({ view: 'guide', section })}
               onBackHome={() => navigate({ view: 'home' })}
               state={state}
+              cloudAuth={store.cloudAuth}
+              savedProfiles={store.savedProfiles}
+              syncStatus={store.syncStatus}
+              syncVersion={store.syncVersion}
+              onSyncNow={store.syncNow}
+              onRegisterAccount={store.registerAccount}
+              onLoginAccount={store.loginAccount}
+              onSwitchProfile={store.switchSavedProfile}
+              onLogoutAccount={store.logoutAccount}
               onToggleSound={store.toggleSound}
               onToggleLang={store.toggleLang}
               onImportState={store.importFullState}

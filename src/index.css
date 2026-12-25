@@ -4478,3 +4478,130 @@ button, input, select {
   from { opacity: 0; transform: translateX(-26px); }
   to { opacity: 1; transform: translateX(0); }
 }
+
+
+/* ===================================================
+   CLOUDFLARE D1 (SQLITE) MULTI-USER ACCOUNT & SYNC UI
+   =================================================== */
+.cloud-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cloud-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cloud-tab-btn.active {
+  background: var(--mint-soft);
+  border-color: var(--mint-border);
+  color: #fff;
+}
+
+.cloud-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cloud-seed-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cloud-seed-toggle.checked {
+  border-color: var(--mint-border);
+  background: var(--mint-soft);
+}
+
+.cloud-seed-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cloud-seed-toggle.checked .cloud-seed-box {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: var(--main-text-on-color);
+}
+
+.cloud-profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cloud-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--mint-border);
+  background: var(--mint-soft);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cloud-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.cloud-roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 12.5px;
+}
+
+.cloud-roster-row.me {
+  border-color: var(--mint-border);
+  background: var(--mint-soft);
+}
+
+.cloud-you-tag {
+  margin-left: 7px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: var(--mint);
+  color: var(--main-text-on-color);
+}

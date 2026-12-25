@@ -18,6 +18,7 @@ const DEFAULT_STATE = {
   lang: 'en', // 'en' or 'fa'
   soundOn: true,
   todayPain: 0,
+  lastActiveLogDate: '',
   completedSets: {},
   setLogs: {},
   customSetCounts: {},
@@ -71,6 +72,14 @@ function loadStateForKey(storageKey) {
   }
 }
 
+function hasAnyLocalProgress(st) {
+  return (
+    (st?.history?.length || 0) > 0 ||
+    Object.keys(st?.completedSets || {}).length > 0 ||
+    Object.keys(st?.prs || {}).length > 0
+  );
+}
+
 function loadInitialState() {
   const auth = loadSavedAuth();
   if (auth?.user?.username) {
@@ -86,6 +95,7 @@ export function useTrainingStore() {
   // 'local' | 'synced' | 'syncing' | 'offline' | 'error'
   const [syncStatus, setSyncStatus] = useState(() => (loadSavedAuth() ? 'synced' : 'local'));
   const [syncVersion, setSyncVersion] = useState(() => loadSavedAuth()?.version || 0);
+  const [incomingRequestsCount, setIncomingRequestsCount] = useState(0);
 
   const dirtyRef = useRef(false);
   const pushTimerRef = useRef(null);
@@ -114,13 +124,12 @@ export function useTrainingStore() {
     }
   }, []);
 
-  // Wrapper for all user-initiated state changes: marks state dirty for D1 SQLite background push
   const mutateUserState = useCallback((updater) => {
     dirtyRef.current = true;
     setState(updater);
   }, []);
 
-  // Persist to per-user (or guest) localStorage immediately & schedule debounced Cloud SQLite push
+  // Persist to per-user localStorage immediately & schedule debounced Cloud SQLite push
   useEffect(() => {
     const activeAuth = authRef.current;
     const key = activeAuth?.user?.username ? userStoreKey(activeAuth.user.username) : GUEST_STORE_KEY;
@@ -143,6 +152,9 @@ export function useTrainingStore() {
         dirtyRef.current = false;
         setSyncStatus('synced');
         setSyncVersion(res.version || 1);
+        if (res.userCode && !curAuth.user.userCode) {
+          persistAuth({ ...curAuth, user: { ...curAuth.user, userCode: res.userCode } });
+        }
       } catch (err) {
         if (err?.status === 401) {
           setSyncStatus('error');
@@ -150,14 +162,14 @@ export function useTrainingStore() {
           setSyncStatus('offline');
         }
       }
-    }, 750);
+    }, 700);
 
     return () => {
       if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
     };
-  }, [state]);
+  }, [state, persistAuth]);
 
-  // Pull latest state from Cloudflare D1 SQLite on startup, tab focus & reconnect
+  // Pull latest state & User ID + incoming friend request count from Cloudflare D1 SQLite
   const syncNow = useCallback(async () => {
     const curAuth = authRef.current;
     if (!curAuth?.token) return { ok: false, reason: 'not-signed-in' };
@@ -169,10 +181,23 @@ export function useTrainingStore() {
         dirtyRef.current = false;
         setSyncStatus('synced');
         setSyncVersion(res.version || 1);
+        if (res.userCode && curAuth.user.userCode !== res.userCode) {
+          persistAuth({ ...curAuth, user: { ...curAuth.user, userCode: res.userCode } });
+        }
         return { ok: true, mode: 'pushed', version: res.version };
       }
 
       const remote = await pullCloudUserState(curAuth.token);
+      if (remote?.user?.userCode && curAuth.user.userCode !== remote.user.userCode) {
+        persistAuth({
+          ...curAuth,
+          user: { ...curAuth.user, ...remote.user },
+          version: remote.version || 1
+        });
+      }
+      if (typeof remote?.incomingRequestsCount === 'number') {
+        setIncomingRequestsCount(remote.incomingRequestsCount);
+      }
       if (remote?.state && typeof remote.state === 'object') {
         const merged = { ...DEFAULT_STATE, ...remote.state };
         dirtyRef.current = false;
@@ -188,7 +213,7 @@ export function useTrainingStore() {
       if (err?.status === 401) {
         persistAuth(null);
         setSyncStatus('local');
-        return { ok: false, error: 'Session expired — please sign in again' };
+        return { ok: false, error: 'Session expired — please log in again' };
       }
       setSyncStatus('offline');
       return { ok: false, error: err?.message || 'Offline — changes cached locally' };
@@ -198,6 +223,8 @@ export function useTrainingStore() {
   useEffect(() => {
     if (cloudAuth?.token) {
       syncNow();
+    } else {
+      setIncomingRequestsCount(0);
     }
     const onOnline = () => {
       if (authRef.current?.token) syncNow();
@@ -215,11 +242,17 @@ export function useTrainingStore() {
     };
   }, [cloudAuth?.token, syncNow]);
 
-  // Register a brand-new user in Cloudflare D1 SQLite
+  // Register a brand-new user in Cloudflare D1 SQLite (no email required; generates unique GYM-XXXXXX User ID!)
   const registerAccount = useCallback(
-    async ({ username, pin, keepCurrentData = true }) => {
+    async ({ username, pin, keepCurrentData }) => {
       if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
-      const seedState = keepCurrentData ? stateRef.current : { ...DEFAULT_STATE };
+      const guestCache = loadStateForKey(GUEST_STORE_KEY);
+      const shouldSeed =
+        keepCurrentData !== undefined
+          ? keepCurrentData
+          : !authRef.current && savedProfiles.length === 0 && hasAnyLocalProgress(guestCache);
+      const seedState = shouldSeed ? guestCache : { ...DEFAULT_STATE };
+
       setSyncStatus('syncing');
       const res = await registerCloudUser({ username, pin, initialState: seedState });
       const merged = { ...DEFAULT_STATE, ...(res.state || seedState) };
@@ -229,11 +262,12 @@ export function useTrainingStore() {
       } catch {}
       persistAuth({ token: res.token, user: res.user, version: res.version || 1 });
       setState(merged);
+      setIncomingRequestsCount(0);
       setSyncVersion(res.version || 1);
       setSyncStatus('synced');
       return res.user;
     },
-    [persistAuth]
+    [persistAuth, savedProfiles.length]
   );
 
   // Sign in to an existing user in Cloudflare D1 SQLite
@@ -278,6 +312,12 @@ export function useTrainingStore() {
         dirtyRef.current = false;
         setState(merged);
         localStorage.setItem(userStoreKey(profile.user.username), JSON.stringify(merged));
+        if (remote?.user?.userCode) {
+          persistAuth({ ...profile, user: { ...profile.user, ...remote.user } });
+        }
+        if (typeof remote?.incomingRequestsCount === 'number') {
+          setIncomingRequestsCount(remote.incomingRequestsCount);
+        }
         setSyncVersion(remote.version || 1);
         setSyncStatus('synced');
         return true;
@@ -292,7 +332,7 @@ export function useTrainingStore() {
           });
           persistAuth(null);
           setSyncStatus('local');
-          throw new Error('Saved session expired — sign in with PIN');
+          throw new Error('Saved session expired — please log in with PIN');
         }
         setSyncStatus('offline');
         return true;
@@ -301,7 +341,7 @@ export function useTrainingStore() {
     [persistAuth]
   );
 
-  // Sign out of current account (returns to local device mode cleanly)
+  // Sign out (returns to the Auth Gate Screen!)
   const logoutAccount = useCallback(
     async ({ removeSaved = false } = {}) => {
       if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
@@ -321,7 +361,7 @@ export function useTrainingStore() {
       }
       dirtyRef.current = false;
       persistAuth(null);
-      setState(loadStateForKey(GUEST_STORE_KEY));
+      setIncomingRequestsCount(0);
       setSyncVersion(0);
       setSyncStatus('local');
     },
@@ -353,6 +393,7 @@ export function useTrainingStore() {
       }));
       return {
         ...prev,
+        lastActiveLogDate: todayKey(),
         setLogs: { ...prev.setLogs, [ex.id]: nextLogs }
       };
     });
@@ -367,6 +408,7 @@ export function useTrainingStore() {
       becameDone = nextDone[setIdx];
       return {
         ...prev,
+        lastActiveLogDate: todayKey(),
         setLogs: { ...prev.setLogs, [ex.id]: nextLogs },
         completedSets: { ...prev.completedSets, [ex.id]: nextDone }
       };
@@ -463,6 +505,7 @@ export function useTrainingStore() {
     }));
   }, [mutateUserState]);
 
+  // Saves full per-exercise + exact set weights breakdown into history & SQLite!
   const finishSession = useCallback((day, durationSec) => {
     mutateUserState((prev) => {
       const date = todayKey();
@@ -471,6 +514,7 @@ export function useTrainingStore() {
       let doneSets = 0;
       let totalVolume = 0;
       const activeExercises = getResolvedDayExercises(day, prev);
+      const sessionExercises = [];
 
       for (const ex of activeExercises) {
         const rows = getSetRows(ex, prev);
@@ -482,10 +526,19 @@ export function useTrainingStore() {
             pain: prev.todayPain,
             sets: rows.map((r) => ({ w: r.w, r: r.r }))
           };
-          if (!ex.timed) {
-            for (const r of completed) {
-              const wNum = parseNum(r.w, 0);
-              const rNum = parseNum(r.r, 0);
+
+          const loggedSets = [];
+          let exTopW = 0;
+          let exVol = 0;
+
+          for (const r of completed) {
+            const wNum = ex.timed ? 0 : parseNum(r.w, 0);
+            const rNum = parseNum(r.r, 0);
+            loggedSets.push({ w: wNum, r: rNum });
+
+            if (!ex.timed) {
+              exTopW = Math.max(exTopW, wNum);
+              exVol += wNum * rNum;
               totalVolume += wNum * rNum;
               const est = calcEst1RM(wNum, rNum);
               const oldPr = nextPrs[ex.id] || { maxWeight: 0, bestRepsAtMax: 0, est1RM: 0 };
@@ -498,6 +551,16 @@ export function useTrainingStore() {
               }
             }
           }
+
+          sessionExercises.push({
+            id: ex.id,
+            slotId: ex.originalId || ex.id,
+            nameEn: ex.nameEn,
+            timed: Boolean(ex.timed),
+            sets: loggedSets,
+            topWeight: exTopW,
+            volume: Math.round(exVol)
+          });
         }
       }
 
@@ -511,7 +574,8 @@ export function useTrainingStore() {
         durationSec: Math.round(durationSec),
         doneSets,
         totalVolume: Math.round(totalVolume),
-        pain: prev.todayPain
+        pain: prev.todayPain,
+        exercises: sessionExercises
       };
 
       const nextLocked = { ...prev.lockedDays };
@@ -574,6 +638,7 @@ export function useTrainingStore() {
       const exists = cur.includes(drillId);
       return {
         ...prev,
+        lastActiveLogDate: todayKey(),
         boxingCompletedDrills: exists ? cur.filter((id) => id !== drillId) : [...cur, drillId]
       };
     });
@@ -590,7 +655,18 @@ export function useTrainingStore() {
         durationSec: Math.round(durationSec),
         doneSets: roundsDone + drillCount,
         totalVolume: 0,
-        pain: prev.todayPain
+        pain: prev.todayPain,
+        exercises: [
+          {
+            id: 'boxing-rounds',
+            slotId: 'boxing-rounds',
+            nameEn: `Hands-Free Boxing Rounds`,
+            timed: true,
+            sets: [{ w: 0, r: roundsDone, label: `${roundsDone} rounds (${Math.round(durationSec / 60)} min)` }],
+            topWeight: 0,
+            volume: 0
+          }
+        ]
       };
       return {
         ...prev,
@@ -613,6 +689,8 @@ export function useTrainingStore() {
     savedProfiles,
     syncStatus,
     syncVersion,
+    incomingRequestsCount,
+    setIncomingRequestsCount,
     syncNow,
     registerAccount,
     loginAccount,

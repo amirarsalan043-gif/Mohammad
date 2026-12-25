@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Settings,
   Volume2,
@@ -40,11 +40,16 @@ export function HomePlannerPage({
   onOpenConditioning,
   onOpenGuide,
   onToggleSound,
-  onToggleLang
+  onToggleLang,
+  onSlideThemeBg
 }) {
   const [slideIdx, setSlideIdx] = useState(1); // 0: Warm-Up (#b33131), 1: Gym Split (#bc511c), 2: Boxing (#bfaf1a)
   const [slideDir, setSlideDir] = useState('left');
   const isFa = state.lang === 'fa';
+
+  useEffect(() => {
+    onSlideThemeBg?.(slideIdx === 2 ? 'boxing' : 'gym');
+  }, [slideIdx, onSlideThemeBg]);
 
   const completedDays = TRAINING_DATA.days.filter((d) => calcDayStats(d, state).pct === 100).length;
   const warmupStats = calcDayStats(TRAINING_DATA.warmup, state);

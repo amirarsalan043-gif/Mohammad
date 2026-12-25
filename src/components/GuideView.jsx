@@ -166,11 +166,13 @@ export function GuideView({
           </div>
           <div className="neu-row-text">
             <strong>
-              {cloudAuth?.user ? `Cloud SQLite • @${cloudAuth.user.username}` : 'Cloud SQLite (Multi-User)'}
+              {cloudAuth?.user
+                ? `@${cloudAuth.user.username} • ${cloudAuth.user.userCode || 'SQLite'}`
+                : 'Cloud SQLite Account'}
             </strong>
             <span className="mono">
               {cloudAuth?.user
-                ? `${syncLabel} • Tap to switch user or sync`
+                ? `${syncLabel} • Tap to switch user or sign out`
                 : 'Sign in or create user • Sync across phones'}
             </span>
           </div>
@@ -255,6 +257,11 @@ export function GuideView({
                 <div>
                   <span className="crimson-pill mono">{syncLabel}</span>
                   <h3 style={{ marginTop: 6 }}>@{cloudAuth.user.username}</h3>
+                  {cloudAuth.user.userCode && (
+                    <span className="muted-sm mono" style={{ display: 'block', marginTop: 2 }}>
+                      User ID: {cloudAuth.user.userCode}
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"

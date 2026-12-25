@@ -1,4 +1,4 @@
-// Multi-User Cloudflare D1 (SQLite) Client Helper
+// Multi-User Cloudflare D1 (SQLite) & Friends Social Client Helper
 // Works seamlessly from both `https://mohammad.arsalansohrabi043.workers.dev`
 // and GitHub Pages (`https://amirarsalan043-gif.github.io/Mohammad/`) or localhost.
 
@@ -66,5 +66,32 @@ export function pushCloudUserState(token, state) {
     method: 'PUT',
     token,
     body: { state }
+  });
+}
+
+export function fetchFriendsList(token) {
+  return apiRequest('/api/friends', { method: 'GET', token });
+}
+
+export function sendFriendRequest(token, target) {
+  return apiRequest('/api/friends/request', {
+    method: 'POST',
+    token,
+    body: { target }
+  });
+}
+
+export function respondFriendRequest(token, friendshipId, action) {
+  return apiRequest('/api/friends/respond', {
+    method: 'POST',
+    token,
+    body: { friendshipId, action }
+  });
+}
+
+export function fetchFriendActivity(token, friendUserId) {
+  return apiRequest(`/api/friends/activity?userId=${encodeURIComponent(friendUserId)}`, {
+    method: 'GET',
+    token
   });
 }
